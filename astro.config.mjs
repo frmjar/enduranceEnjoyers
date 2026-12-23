@@ -1,11 +1,10 @@
 import vercel from '@astrojs/vercel'
 import tailwindcss from '@tailwindcss/vite'
-import sitemap from '@astrojs/sitemap'
 import { defineConfig } from 'astro/config'
 
 export default defineConfig({
   site: 'https://enduenjoyers.es',
-  integrations: [sitemap()],
+  output: 'server',
 
   vite: {
     plugins: [tailwindcss()],
@@ -24,11 +23,13 @@ export default defineConfig({
   },
 
   adapter: vercel({
-    analytics: true,
-    speedInsights: {
-      enabled: true
-    },
-    imageService: true
+    imageService: true,
+    isr: {
+      // Las páginas se regeneran cada 10 minutos para mantener el calendario al día
+      expiration: 600,
+      // Las rutas de API se sirven como funciones independientes con su propia caché
+      exclude: [/^\/api\//]
+    }
   }),
 
   image: {

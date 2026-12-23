@@ -1,105 +1,159 @@
 ---
-import Icon from '../icons/Icon.astro'
+import ArrowRight from '../icons/ArrowRight.astro'
 import CardCalendario from './CardCalendario.astro'
-import SectionTitle from './SectionTitle.astro'
-import { parseRaceDate, getWeekNumber, type RaceData, type RaceWithDate } from '../utils/date'
-import { fetchRaces } from '../utils/api'
+import SectionHeader from './SectionHeader.astro'
+import type { RaceWithDate } from '../utils/date'
 
-const scheduleData = await fetchRaces(Astro.url.origin)
+export interface Props {
+  id?: string
+  class?: string
+  races?: RaceWithDate[]
+}
+
+const { id, class: className = '', races = [] } = Astro.props
 
 const today = new Date()
-const currentWeek = getWeekNumber(today)
-const nextWeek = currentWeek + 1
-const year = today.getFullYear()
+const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+const dayOfWeek = (todayStart.getDay() + 6) % 7 // 0 = lunes
+const weekStart = new Date(todayStart)
+weekStart.setDate(todayStart.getDate() - dayOfWeek)
+const weekEnd = new Date(weekStart)
+weekEnd.setDate(weekStart.getDate() + 6)
+const nextWeekEnd = new Date(weekEnd)
+nextWeekEnd.setDate(weekEnd.getDate() + 7)
 
-const allRaces: RaceWithDate[] = scheduleData
-  .map((r) => ({ ...r, date: parseRaceDate(r.Fecha), weekNum: 0 }))
-  .map((r) => ({ ...r, weekNum: getWeekNumber(r.date) }))
-  .filter((r) => r.date.getFullYear() === year && (r.weekNum === currentWeek || r.weekNum === nextWeek))
-  .sort((a, b) => a.date.getTime() - b.date.getTime())
+const upcomingRaces = races.filter(race => race.date >= todayStart)
+const thisWeekRaces = upcomingRaces.filter(race => race.date <= weekEnd)
+const nextWeekRaces = upcomingRaces.filter(race => race.date > weekEnd && race.date <= nextWeekEnd)
 
-const thisWeekRaces = allRaces.filter(r => r.weekNum === currentWeek)
-const nextWeekRaces = allRaces.filter(r => r.weekNum === nextWeek)
-
-interface Section {
+interface RaceGroup {
   title: string
-  week: string
-  iconClasses: string
-  subtitleClasses: string
+  subtitle: string
+  accent: boolean
   races: RaceWithDate[]
 }
 
-const sections: Section[] = [
-  {
-    title: 'Esta semana',
-    week: `Semana ${thisWeekRaces[0]?.Week || ''}`,
-                    iconClasses: 'bg-accent-orange text-white',
-                    subtitleClasses: 'text-accent-orange',
-    races: thisWeekRaces
-  },
-  {
-    title: 'Próxima semana',
-    week: `Semana ${nextWeekRaces[0]?.Week || ''}`,
-                    iconClasses: 'bg-racing-surface border border-border-subtle text-text-secondary',
-    subtitleClasses: 'text-text-muted',
-    races: nextWeekRaces
-  }
-]
+const groups: RaceGroup[] = []
 
-const { class: className = '', ...props } = Astro.props;
+if (thisWeekRaces.length > 0) {
+  groups.push({
+    title: 'Esta semana',
+    subtitle: thisWeekRaces[0]?.Week ? `Semana ${thisWeekRaces[0].Week}` : 'Próximas citas',
+    accent: true,
+    races: thisWeekRaces
+  })
+}
+if (nextWeekRaces.length > 0) {
+  groups.push({
+    title: 'Próxima semana',
+    subtitle: nextWeekRaces[0]?.Week ? `Semana ${nextWeekRaces[0].Week}` : '',
+    accent: false,
+    races: nextWeekRaces
+  })
+}
+
+if (groups.length === 0 && upcomingRaces.length > 0) {
+  groups.push({
+    title: 'Próximas carreras',
+    subtitle: 'Próximas citas de la temporada',
+    accent: true,
+    races: upcomingRaces.slice(0, 4)
+  })
+}
+
+const seasonFinished = upcomingRaces.length === 0 && races.length > 0
+const seasonYear = races.length > 0
+  ? Math.max(...races.map(race => race.date.getFullYear()))
+  : today.getFullYear()
+const seasonRaces = races.filter(race => race.date.getFullYear() === seasonYear)
+const seasonCount = seasonRaces.length
+const seasonWeeks = new Set(seasonRaces.map(race => race.Week)).size
 ---
 
-  <section class={`spacing-section ${className}`} {...props}>
-    <div class='max-w-8xl mx-auto px-4 sm:px-6 md:px-8 lg:px-12'>
+<section id={id} class={`border-b border-line bg-ink-soft py-20 md:py-28 ${className}`} {...Astro.props}>
+  <div class='shell'>
+    <div data-reveal>
+      <SectionHeader
+        index='02'
+        kicker='Calendario'
+        title='Próximas carreras iRacing'
+        subtitle='No te pierdas ningún evento de resistencia'
+      />
+    </div>
 
-      <SectionTitle title='Próximas carreras iRacing' subtitle='No te pierdas ningún evento de resistencia' />
-      {allRaces.length > 0
-        ? (
-          <div class='space-y-12'>
-            {sections.map(section => (
-              section.races.length > 0 && (
-                <div>
-                    <div class='flex items-center gap-4 mb-6'>
-                    <div class={`flex items-center justify-center w-12 h-12 rounded-lg ${section.iconClasses}`}>
-                      <Icon name='calendar' class='w-6 h-6' />
-                    </div>
-                    <div>
-                      <h3 class='text-xl md:text-2xl font-bold text-text-primary'>{section.title}</h3>
-                      <span class={`text-sm ${section.subtitleClasses}`}>{section.week}</span>
-                    </div>
-                    <div class='flex-1 h-px bg-border-subtle' />
-                  </div>
-
-                  <div class='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'>
-                    {section.races.map((race) => (
-                      <CardCalendario race={race} />
-                    ))}
-                  </div>
-                </div>
-              )
-            ))}
-          </div>
-          )
-        : (
-          <div class='text-center py-16 bg-racing-surface/50 rounded-lg border border-border-subtle'>
-            <div class='w-20 h-20 bg-racing-elevated rounded-lg flex items-center justify-center mx-auto mb-6 border border-border-subtle'>
-              <Icon name='calendar' size='lg' class='text-text-muted' />
+    {groups.length > 0
+      ? (
+        <div class='space-y-14'>
+          {groups.map(group => (
+            <div data-reveal>
+              <div class='mb-6 flex items-center gap-4'>
+                <span class={`inline-block h-2.5 w-2.5 shrink-0 ${group.accent ? 'bg-flame' : 'bg-mute'}`} aria-hidden='true' />
+                <h3 class='font-display text-2xl font-bold uppercase tracking-wide text-paper md:text-3xl'>
+                  {group.title}
+                </h3>
+                {group.subtitle && (
+                  <span class='text-[11px] font-semibold uppercase tracking-[0.18em] text-mute'>{group.subtitle}</span>
+                )}
+                <span class='h-px flex-1 bg-line' aria-hidden='true' />
+              </div>
+              <div class='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
+                {group.races.map(race => <CardCalendario race={race} />)}
+              </div>
             </div>
-            <p class='text-text-muted text-lg'>
-              No hay carreras programadas para esta semana o la siguiente
-            </p>
+          ))}
+        </div>
+        )
+      : (
+        <div class='panel relative overflow-hidden p-7 md:p-10' data-reveal>
+          <div class='absolute inset-y-0 left-0 w-1 bg-flame' aria-hidden='true' />
+          <div class='flex flex-col gap-8 md:flex-row md:items-end md:justify-between'>
+            <div class='max-w-2xl'>
+              <p class='eyebrow'>Temporada {seasonYear}</p>
+              <h3 class='mt-4 font-display text-4xl font-extrabold uppercase leading-none text-paper md:text-5xl'>
+                {seasonFinished ? 'Temporada finalizada' : 'Calendario en preparación'}
+              </h3>
+              {seasonFinished
+                ? (
+                  <p class='mt-4 text-sm leading-relaxed text-mist md:text-base'>
+                    La temporada {seasonYear} ha llegado a su fin. Consulta todas las citas disputadas en el calendario completo y prepárate para la próxima temporada.
+                  </p>
+                  )
+                : (
+                  <p class='mt-4 text-sm leading-relaxed text-mist md:text-base'>
+                    Todavía no hay carreras programadas para esta semana o la siguiente. Vuelve a consultar pronto o revisa el calendario completo.
+                  </p>
+                  )}
+              {seasonCount > 0 && (
+                <dl class='mt-6 flex flex-wrap gap-x-10 gap-y-3'>
+                  <div>
+                    <dt class='meta-label'>Carreras</dt>
+                    <dd class='mt-1 font-display text-3xl font-bold leading-none text-paper'>{seasonCount}</dd>
+                  </div>
+                  <div>
+                    <dt class='meta-label'>Semanas</dt>
+                    <dd class='mt-1 font-display text-3xl font-bold leading-none text-paper'>{seasonWeeks}</dd>
+                  </div>
+                </dl>
+              )}
+            </div>
+            <div class='flex shrink-0 flex-wrap gap-3'>
+              <a href='/calendario' class='btn btn-primary'>
+                Ver calendario completo
+                <ArrowRight size='sm' class='arrow' />
+              </a>
+              <a href='#contacto' class='btn btn-secondary'>Únete al equipo</a>
+            </div>
           </div>
-          )}
-    <!-- Botón para ver calendario completo -->
-      <div class='text-center mt-12'>
-        <a
-          href='/calendario'
-          class='group inline-flex items-center gap-3 bg-accent-orange hover:bg-accent-orange-light text-racing-black font-bold px-8 py-4 rounded-lg transition-all duration-200 hover:-translate-y-0.5'
-        >
-          <Icon name='calendar' class='w-5 h-5' />
-          <span>Ver calendario completo</span>
-            <Icon name='arrowRight' class='transition-transform duration-300 group-hover:translate-x-1' />
+        </div>
+        )}
+
+    {groups.length > 0 && (
+      <div class='mt-10' data-reveal>
+        <a href='/calendario' class='btn btn-primary'>
+          Ver calendario completo
+          <ArrowRight size='sm' class='arrow' />
         </a>
       </div>
-    </div>
-  </section>
+    )}
+  </div>
+</section>

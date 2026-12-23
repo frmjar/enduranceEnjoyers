@@ -1,7 +1,4 @@
 ---
-import { Image } from 'astro:assets'
-import Logo from '../../public/logo.webp'
-
 import SocialLinks from './SocialLinks.astro'
 
 const brandName = 'Endurance Enjoyers'
@@ -15,40 +12,34 @@ const siteLinks = [
   { name: 'Contacto', url: '/#contacto' }
 ]
 
-const { class: className = '', ...props } = Astro.props;
+const { class: className = '', ...props } = Astro.props
 ---
 
-<footer class={`relative py-10 md:py-14 px-4 bg-racing-dark ${className}`} role='contentinfo' {...props}>
-  <div class='absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-accent-cyan/40 to-transparent' />
-
-  <div class='max-w-6xl mx-auto'>
-    <div class='grid grid-cols-1 md:grid-cols-3 gap-10 mb-10'>
-      <div class='text-center md:text-left'>
-        <a href='/' class='inline-block group' aria-label={brandName}>
-          <Image
-            src={Logo}
-            width={90}
-            height={90}
-            alt=''
-            aria-hidden='true'
-            class='mx-auto md:mx-0 mb-4 opacity-80 group-hover:opacity-100 transition-opacity duration-300'
+<footer class={`border-t border-line bg-ink ${className}`} role='contentinfo' {...props}>
+  <div class='shell py-14 md:py-16'>
+    <div class='grid gap-10 md:grid-cols-12'>
+      <div class='md:col-span-5'>
+        <a href='/' class='inline-block' aria-label={`${brandName} — Inicio`}>
+          <img
+            src='/logotextclear.webp'
+            alt={brandName}
+            width='1872'
+            height='402'
+            class='h-7 w-auto'
           />
         </a>
-        <p class='text-sm text-secondary leading-relaxed max-w-xs mx-auto md:mx-0'>
+        <p class='mt-5 max-w-xs text-sm leading-relaxed text-mist'>
           Equipo de carreras de resistencia en iRacing. Pasión por el simracing, compañerismo y respeto en pista.
         </p>
+        <p class='eyebrow mt-7'>Simracing · iRacing · Resistencia</p>
       </div>
 
-      <div>
-        <h3 class='font-heading text-text-primary font-bold text-lg mb-5 text-center md:text-left uppercase tracking-wider'>Enlaces</h3>
-        <ul class='space-y-3 text-center md:text-left'>
+      <div class='md:col-span-3 md:col-start-7'>
+        <h3 class='font-display text-base font-bold uppercase tracking-[0.14em] text-paper'>Enlaces</h3>
+        <ul class='mt-5 space-y-3'>
           {siteLinks.map(link => (
             <li>
-              <a
-                href={link.url}
-                class='text-secondary hover:text-accent-cyan transition-colors inline-flex items-center gap-2 group'
-              >
-                <span class='w-0 h-0.5 bg-accent-cyan rounded-full transition-all duration-200 group-hover:w-3' />
+              <a href={link.url} class='text-sm text-mist transition-colors hover:text-paper'>
                 {link.name}
               </a>
             </li>
@@ -56,21 +47,20 @@ const { class: className = '', ...props } = Astro.props;
         </ul>
       </div>
 
-      <div class='text-center md:text-left'>
-        <h3 class='font-heading text-text-primary font-bold text-lg mb-5 uppercase tracking-wider'>Síguenos</h3>
-        <div class='flex justify-center md:justify-start gap-3 mb-5'>
+      <div class='md:col-span-3'>
+        <h3 class='font-display text-base font-bold uppercase tracking-[0.14em] text-paper'>Síguenos</h3>
+        <div class='mt-5 flex gap-2'>
           <SocialLinks variant='footer' />
         </div>
-        <p class='text-sm text-secondary'>
-          ¿Preguntas? <a href='/#contacto' class='text-text-primary hover:text-accent-cyan transition-colors'>Contáctanos</a>
+        <p class='mt-6 text-sm text-mist'>
+          ¿Preguntas? <a href='/#contacto' class='text-paper underline decoration-flame decoration-2 underline-offset-4 transition-colors hover:text-flame'>Contáctanos</a>
         </p>
       </div>
     </div>
 
-    <div class='h-px bg-gradient-to-r from-transparent via-border-default to-transparent my-8' />
-
-    <div class='flex flex-col md:flex-row justify-between items-center gap-4'>
-      <p class='text-sm text-muted'>&copy; {currentYear} {brandName}. Todos los derechos reservados.</p>
+    <div class='mt-12 flex flex-col gap-3 border-t border-line pt-6 text-xs text-mute sm:flex-row sm:items-center sm:justify-between'>
+      <p>&copy; {currentYear} {brandName}. Todos los derechos reservados.</p>
+      <p class='uppercase tracking-[0.16em]'>Hecho para los que disfrutan de la resistencia</p>
     </div>
   </div>
 </footer>

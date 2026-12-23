@@ -1,0 +1,36 @@
+---
+export interface Props {
+  index?: string
+  kicker?: string
+  title: string
+  subtitle?: string
+  class?: string
+}
+
+const {
+  index,
+  kicker,
+  title,
+  subtitle,
+  class: className = ''
+} = Astro.props
+---
+
+<div class={`border-b border-line pb-8 mb-10 md:pb-10 md:mb-14 ${className}`}>
+  {kicker && (
+    <p class='eyebrow'>
+      {index && <span class='text-flame'>{index}</span>}
+      <span>{kicker}</span>
+    </p>
+  )}
+  <div class='mt-4 flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-12'>
+    <h2 class='max-w-4xl font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.01em] text-paper text-balance sm:text-5xl lg:text-6xl'>
+      {title}
+    </h2>
+    {subtitle && (
+      <p class='max-w-md shrink-0 text-sm leading-relaxed text-mist md:text-right md:text-base'>
+        {subtitle}
+      </p>
+    )}
+  </div>
+</div>

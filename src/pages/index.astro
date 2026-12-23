@@ -1,11 +1,28 @@
 ---
+export const prerender = false
+
 import Calendario from '../components/Calendario.astro'
 import Contacto from '../components/Contacto.astro'
 import Galeria from '../components/Galeria.astro'
-import HeaderExtended from '../components/HeaderExtended.astro'
+import Hero from '../components/Hero.astro'
 import Layaut from '../components/Layaut.astro'
 import NovedadesLogros from '../components/NovedadesLogros.astro'
 import TeamDescription from '../components/TeamDescription.astro'
+import { getRaces } from '../libs/schedule'
+import { withRaceDates } from '../utils/date'
+
+const races = withRaceDates(await getRaces())
+
+const now = new Date()
+const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+const upcomingRaces = races.filter(race => race.date >= todayStart)
+const nextRace = upcomingRaces[0] ?? null
+
+const seasonYear = races.length > 0
+  ? Math.max(...races.map(race => race.date.getFullYear()))
+  : now.getFullYear()
+const seasonRaces = races.filter(race => race.date.getFullYear() === seasonYear)
+const seasonWeekCount = new Set(seasonRaces.map(race => race.Week)).size
 
 const seoData = {
   title: 'Endurance Enjoyers - Equipo de Carreras de Resistencia en iRacing',
@@ -16,10 +33,15 @@ const seoData = {
 ---
 
 <Layaut {...seoData}>
-  <HeaderExtended id='home' />
-  <TeamDescription class='section-primary' />
-  <Calendario id='calendario' class='scroll-mt-10 section-secondary' />
-  <NovedadesLogros id='novedades' class='scroll-mt-10 section-primary' />
-  <Galeria id='galeria' class='scroll-mt-10 section-elevated' />
-  <Contacto id='contacto' class='scroll-mt-10 section-secondary' />
+  <Hero
+    nextRace={nextRace}
+    seasonYear={seasonYear}
+    seasonRaceCount={seasonRaces.length}
+    seasonWeekCount={seasonWeekCount}
+  />
+  <TeamDescription />
+  <Calendario id='calendario' races={races} />
+  <NovedadesLogros id='novedades' />
+  <Galeria id='galeria' />
+  <Contacto id='contacto' />
 </Layaut>

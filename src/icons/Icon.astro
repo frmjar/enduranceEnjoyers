@@ -1,7 +1,6 @@
 ---
 import ArrowLeft from './ArrowLeft.astro'
 import ArrowRight from './ArrowRight.astro'
-import Calendar from './Calendar.astro'
 import ChevronLeft from './ChevronLeft.astro'
 import ChevronRight from './ChevronRight.astro'
 import Close from './Close.astro'
@@ -10,12 +9,11 @@ import Menu from './Menu.astro'
 import MultiPerson from './MultiPerson.astro'
 import Play from './Play.astro'
 import SinglePerson from './SinglePerson.astro'
-import Trophy from './Trophy.astro'
 import Twitch from './Twitch.astro'
 import Twitter from './Twitter.astro'
 import Youtube from './Youtube.astro'
 
-export type IconTypes = 'arrowLeft' | 'arrowRight' | 'calendar' | 'chevronLeft' | 'chevronRight' | 'close' | 'expand' | 'menu' | 'multiPerson' | 'play' | 'singlePerson' | 'trophy' | 'twitch' | 'twitter' | 'youtube'
+export type IconTypes = 'arrowLeft' | 'arrowRight' | 'chevronLeft' | 'chevronRight' | 'close' | 'expand' | 'menu' | 'multiPerson' | 'play' | 'singlePerson' | 'twitch' | 'twitter' | 'youtube'
 
 export interface Props {
   name: IconTypes
@@ -35,7 +33,6 @@ const {
 const iconComponents = {
   arrowLeft: ArrowLeft,
   arrowRight: ArrowRight,
-  calendar: Calendar,
   chevronLeft: ChevronLeft,
   chevronRight: ChevronRight,
   close: Close,
@@ -44,7 +41,6 @@ const iconComponents = {
   multiPerson: MultiPerson,
   play: Play,
   singlePerson: SinglePerson,
-  trophy: Trophy,
   twitch: Twitch,
   twitter: Twitter,
   youtube: Youtube

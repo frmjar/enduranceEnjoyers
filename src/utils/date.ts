@@ -18,6 +18,11 @@ const MONTH_NAMES = [
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
 ]
 
+const SHORT_MONTH_NAMES = [
+  'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
+  'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'
+]
+
 export interface RaceData {
   Season: string
   Week: string
@@ -50,6 +55,20 @@ export const getWeekNumber = (date: Date): number => {
 
 export const getMonthName = (monthIndex: number): string => {
   return MONTH_NAMES[monthIndex]
+}
+
+export const getShortMonthName = (monthIndex: number): string => {
+  return SHORT_MONTH_NAMES[monthIndex] ?? ''
+}
+
+export const withRaceDates = (races: RaceData[]): RaceWithDate[] => {
+  return races
+    .map(race => {
+      const date = parseRaceDate(race.Fecha)
+      return { ...race, date, weekNum: getWeekNumber(date) }
+    })
+    .filter(race => !Number.isNaN(race.date.getTime()))
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
 }
 
 export const formatDate = (dateString: string): string => {

@@ -1,121 +1,126 @@
 ---
 ---
-  <div class='relative overflow-hidden bg-racing-card rounded-lg border border-border-subtle p-8 lg:p-10'>
-    <div class='relative'>
-      <div class='mb-8 flex flex-col gap-3'>
-        <span class='badge badge-orange self-start'>Contacto directo</span>
-        <div>
-          <h3 class='text-2xl lg:text-3xl font-bold text-text-primary mb-2'>Cuéntanos quién eres</h3>
-          <p class='text-text-secondary text-sm max-w-2xl'>
-            Cuentanos sobre ti y nos pondremos en contacto pronto.
-          </p>
-        </div>
-      </div>
 
-      <form id='contactForm' class='space-y-6'>
-        <div class='grid grid-cols-1 md:grid-cols-2 gap-5'>
-          <div>
-            <label class='text-sm font-semibold text-text-primary mb-2.5 block' for='iracingName'>Nombre en iRacing <span class='text-accent-orange'>*</span></label>
-            <input
-              id='iracingName'
-              type='text'
-              name='iracingName'
-              placeholder='Tu nombre'
-              autocomplete='name'
-              class='input-racing'
-              required
-            />
-          </div>
-          <div>
-            <label class='text-sm font-semibold text-text-primary mb-2.5 block' for='discord'>Discord <span class='text-accent-orange'>*</span></label>
-            <input
-              id='discord'
-              type='text'
-              name='discord'
-              placeholder='usuario#0000'
-              autocomplete='off'
-              class='input-racing'
-              required
-            />
-          </div>
-        </div>
-
-        <div class='grid grid-cols-1 md:grid-cols-2 gap-5'>
-          <div>
-            <label class='text-sm font-semibold text-text-primary mb-2.5 block' for='email'>Email</label>
-            <input
-              id='email'
-              type='email'
-              name='email'
-              placeholder='tu@email.com'
-              autocomplete='email'
-              class='input-racing'
-            />
-          </div>
-          <div>
-            <label class='text-sm font-semibold text-text-primary mb-3.5 block'>¿Experiencia en iRacing? <span class='text-accent-orange'>*</span></label>
-            <div class='flex gap-3'>
-              <label class='flex-1 relative group cursor-pointer'>
-                <input type='radio' name='experience' value='si' required class='sr-only peer' />
-                <div class='min-h-12 p-3 rounded-md border border-border-subtle bg-racing-elevated peer-checked:bg-accent-orange/15 peer-checked:border-accent-orange/50 group-hover:border-accent-orange/30 transition-all text-center'>
-                  <span class='text-sm font-medium text-text-primary'>Sí</span>
-                </div>
-              </label>
-              <label class='flex-1 relative group cursor-pointer'>
-                <input type='radio' name='experience' value='no' required class='sr-only peer' />
-                <div class='min-h-12 p-3 rounded-md border border-border-subtle bg-racing-elevated peer-checked:bg-accent-orange/15 peer-checked:border-accent-orange/50 group-hover:border-accent-orange/30 transition-all text-center'>
-                  <span class='text-sm font-medium text-text-primary'>No</span>
-                </div>
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <label class='text-sm font-semibold text-text-primary mb-2.5 block' for='additionalInfo'>Cuéntanos más</label>
-          <textarea
-            id='additionalInfo'
-            name='additionalInfo'
-            rows='4'
-            placeholder='Tu experiencia, objetivos o cualquier detalle útil para conocerte mejor.'
-            class='w-full px-4 py-3 bg-racing-elevated border border-border-subtle rounded-md text-text-primary placeholder-text-muted focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan/30 transition-all resize-none'
-          />
-        </div>
-
-        <div class='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-          <p class='text-xs sm:text-sm text-text-muted leading-relaxed'>
-            Respondemos por Discord o email. Mantén el mensaje breve y claro.
-          </p>
-
-          <button
-            type='submit'
-            class='btn-racing w-full sm:w-auto inline-flex items-center justify-center min-h-12 px-6 py-3.5 focus:outline-none focus:ring-2 focus:ring-accent-orange/50 focus:ring-offset-2 focus:ring-offset-racing-card'
-          >
-            Enviar solicitud
-          </button>
-        </div>
-
-        <div id='formMessage' class='hidden p-4 rounded-lg text-sm font-medium text-center' role='status' aria-live='polite' />
-      </form>
-    </div>
+<div class='border border-line bg-surface p-6 md:p-8 lg:p-10'>
+  <div class='border-b border-line pb-6'>
+    <p class='eyebrow'>Contacto directo</p>
+    <h3 class='mt-3 font-display text-3xl font-extrabold uppercase leading-none text-paper md:text-4xl'>Cuéntanos quién eres</h3>
+    <p class='mt-3 max-w-2xl text-sm leading-relaxed text-mist'>Cuéntanos sobre ti y nos pondremos en contacto pronto.</p>
   </div>
 
-    <script>
+  <form id='contactForm' class='mt-7 space-y-5'>
+    <input type='text' name='website' tabindex='-1' autocomplete='off' class='hidden' aria-hidden='true' />
+
+    <div class='grid grid-cols-1 gap-5 md:grid-cols-2'>
+      <div>
+        <label class='mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-mist' for='iracingName'>
+          Nombre en iRacing <span class='text-flame'>*</span>
+        </label>
+        <input
+          id='iracingName'
+          type='text'
+          name='iracingName'
+          placeholder='Tu nombre'
+          autocomplete='name'
+          class='field'
+          required
+        />
+      </div>
+      <div>
+        <label class='mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-mist' for='discord'>
+          Discord <span class='text-flame'>*</span>
+        </label>
+        <input
+          id='discord'
+          type='text'
+          name='discord'
+          placeholder='usuario#0000'
+          autocomplete='off'
+          class='field'
+          required
+        />
+      </div>
+    </div>
+
+    <div class='grid grid-cols-1 gap-5 md:grid-cols-2'>
+      <div>
+        <label class='mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-mist' for='email'>
+          Email
+        </label>
+        <input
+          id='email'
+          type='email'
+          name='email'
+          placeholder='tu@email.com'
+          autocomplete='email'
+          class='field'
+        />
+      </div>
+      <fieldset>
+        <legend class='mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-mist'>
+          ¿Experiencia en iRacing? <span class='text-flame'>*</span>
+        </legend>
+        <div class='grid grid-cols-2 gap-2'>
+          <label class='relative cursor-pointer'>
+            <input type='radio' name='experience' value='si' required class='peer sr-only' />
+            <span class='flex h-[46px] items-center justify-center border border-line-strong bg-ink text-sm font-medium text-mist transition-colors hover:border-mist peer-checked:border-flame peer-checked:bg-flame/10 peer-checked:text-flame peer-focus-visible:ring-2 peer-focus-visible:ring-flame peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface'>
+              Sí
+            </span>
+          </label>
+          <label class='relative cursor-pointer'>
+            <input type='radio' name='experience' value='no' required class='peer sr-only' />
+            <span class='flex h-[46px] items-center justify-center border border-line-strong bg-ink text-sm font-medium text-mist transition-colors hover:border-mist peer-checked:border-flame peer-checked:bg-flame/10 peer-checked:text-flame peer-focus-visible:ring-2 peer-focus-visible:ring-flame peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface'>
+              No
+            </span>
+          </label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div>
+      <label class='mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-mist' for='additionalInfo'>
+        Cuéntanos más
+      </label>
+      <textarea
+        id='additionalInfo'
+        name='additionalInfo'
+        rows='4'
+        placeholder='Tu experiencia, objetivos o cualquier detalle útil para conocerte mejor.'
+        class='field min-h-[120px] resize-y'></textarea>
+    </div>
+
+    <div class='flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between'>
+      <p class='max-w-xs text-xs leading-relaxed text-mute'>
+        Respondemos por Discord o email. Mantén el mensaje breve y claro.
+      </p>
+      <button type='submit' class='btn btn-primary w-full sm:w-auto'>
+        Enviar solicitud
+      </button>
+    </div>
+
+    <div id='formMessage' class='hidden text-sm font-medium' role='status' aria-live='polite' />
+  </form>
+</div>
+
+<script>
   document.addEventListener('DOMContentLoaded', () => {
-    const form = document.getElementById('contactForm')
+    const form = document.getElementById('contactForm') as HTMLFormElement | null
     const messageDiv = document.getElementById('formMessage')
 
-    if (!form) return
+    if (!form || !messageDiv) return
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault()
+    form.addEventListener('submit', async event => {
+      event.preventDefault()
 
-      const submitButton = form.querySelector('button[type="submit"]')
-      const originalText = submitButton.textContent
+      const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]')
+      if (!submitButton) return
+      const originalText = submitButton.textContent ?? 'Enviar solicitud'
+
       submitButton.setAttribute('aria-busy', 'true')
-
       submitButton.disabled = true
       submitButton.textContent = 'Enviando...'
+      messageDiv.className = 'hidden text-sm font-medium'
+      messageDiv.textContent = ''
 
       try {
         const response = await fetch('/api/contacto', {
@@ -123,20 +128,26 @@
           body: new FormData(form)
         })
 
-        const result = await response.json()
+        let result: { success?: boolean, message?: string } | null = null
+        try {
+          result = await response.json() as { success?: boolean, message?: string }
+        } catch {
+          result = null
+        }
 
-        if (result.success) {
+        if (response.ok && result?.success) {
           form.reset()
-          messageDiv.className = 'block p-4 rounded-lg text-sm font-medium text-center bg-green-500/20 border border-green-500/30 text-green-300'
+          messageDiv.className = 'block border border-success/40 bg-success/10 p-4 text-center text-sm font-medium text-success'
           messageDiv.textContent = 'Solicitud enviada. Te contactaremos pronto por el canal que dejaste.'
-          setTimeout(() => { messageDiv.className = 'hidden' }, 5000)
+          setTimeout(() => { messageDiv.className = 'hidden text-sm font-medium' }, 6000)
         } else {
-          throw new Error(result.message || 'Error')
+          throw new Error(result?.message || 'No se pudo enviar la solicitud.')
         }
       } catch (error) {
-        console.error(error)
-        messageDiv.className = 'block p-4 rounded-lg text-sm font-medium text-center bg-red-500/20 border border-red-500/30 text-red-300'
-        messageDiv.textContent = 'No se pudo enviar la solicitud. Revisa los campos y vuelve a intentarlo.'
+        messageDiv.className = 'block border border-danger/40 bg-danger/10 p-4 text-center text-sm font-medium text-danger'
+        messageDiv.textContent = error instanceof Error && error.message
+          ? error.message
+          : 'No se pudo enviar la solicitud. Revisa los campos y vuelve a intentarlo.'
       } finally {
         submitButton.disabled = false
         submitButton.textContent = originalText
@@ -144,4 +155,4 @@
       }
     })
   })
-    </script>
+</script>

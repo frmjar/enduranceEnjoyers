@@ -1,306 +1,260 @@
 ---
 import { Image } from 'astro:assets'
-import { getImages, CloudinaryFolders } from '../libs/cloudinary'
+import { CloudinaryFolders, getImages } from '../libs/cloudinary'
 import Icon from '../icons/Icon.astro'
-import SectionTitle from './SectionTitle.astro'
+import SectionHeader from './SectionHeader.astro'
 
 const images = await getImages({
   cantidad: 12,
   folder: CloudinaryFolders.EnduranceEnjoyers
 })
 
-// Ordenar imágenes por nombre de forma descendente
-images.sort((a, b) => {
-  return a.name.localeCompare(b.name) * -1
-})
+images.sort((a, b) => b.name.localeCompare(a.name))
 
-const { class: className = '', ...props } = Astro.props;
+const { class: className = '', ...props } = Astro.props
 ---
 
-  <section class={`spacing-section ${className}`} {...props}>
-    <div class='mx-auto w-11/12 md:w-10/12 3xl:w-7/12'>
-
-      <SectionTitle title='Galería de imágenes' subtitle='Los mejores momentos de nuestras carreras de resistencia' />
-
-      {images.length > 0
-        ? (
-          <div
-            class='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mx-auto my-10'
-          >
-            {
-            images.map((img) => (
-              <div class='relative group overflow-hidden rounded-lg transition-all duration-200 hover:-translate-y-1 border border-border-subtle hover:border-accent-cyan/40 bg-racing-card'>
-                <div class='aspect-w-3 aspect-h-4 bg-racing-surface animate-pulse overflow-hidden'>
-                  <Image
-                    src={img.urlDesktop}
-                    alt={img.alt}
-                    data-original={img.original}
-                    data-modal-mobile={img.urlModalMobile}
-                    data-modal-tablet={img.urlModalTablet}
-                    data-modal-desktop={img.urlModalDesktop}
-                    data-modal-large={img.urlModalLarge}
-                    data-modal-extralarge={img.urlModalExtraLarge}
-                    data-mobile={img.urlMobile}
-                    data-tablet={img.urlTablet}
-                    data-desktop={img.urlDesktop}
-                    data-large={img.urlLarge}
-                    data-extralarge={img.urlExtraLarge}
-                    width={320}
-                    height={427}
-                    loading='lazy'
-                    decoding='async'
-                    class='rounded-lg clickable-img w-full h-full object-cover gallery-image transition-transform duration-500 group-hover:scale-110'
-                    onload="this.parentNode.classList.remove('animate-pulse', 'bg-racing-elevated')"
-                  />
-                </div>
-
-                {(img.description || img.title) && (
-                  <div class='absolute px-5 py-4 bottom-0 left-0 right-0 bg-gradient-to-t from-racing-black via-racing-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-200 rounded-b-lg border-t border-accent-cyan/20'>
-                    <h3 class='text-text-primary font-bold text-lg mb-1'>
-                      {img.title || img.name}
-                    </h3>
-                    {img.description && (
-                      <p class='text-text-secondary text-sm whitespace-pre-line p-0 m-0 leading-snug'>
-                        {img.description}
-                      </p>
-                    )}
-                  </div>
-                )}
-                
-                <!-- Icono de expandir -->
-                <div class='absolute top-3 right-3 w-10 h-10 bg-racing-black/70 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all duration-200 border border-accent-cyan/40'>
-                  <Icon name='expand' class='w-5 h-5 text-accent-cyan' />
-                </div>
-              </div>
-            ))
-          }
-          </div>
-        )
-        : (
-          <div class='my-10 rounded-lg border border-dashed border-border-subtle bg-racing-surface/60 px-6 py-16 text-center'>
-            <span class='text-4xl'>🖼️</span>
-            <h3 class='mt-4 text-lg font-bold text-text-primary'>Galería sin imágenes disponibles</h3>
-            <p class='mt-2 text-sm text-text-secondary max-w-xl mx-auto'>
-              Las imágenes de carreras aparecerán aquí cuando haya contenido nuevo en Cloudinary. La sección se mantiene visible para que el usuario entienda que el contenido aún no está publicado.
-            </p>
-          </div>
-        )}
-
-    <div
-      id='imageModal'
-      role='dialog'
-      aria-modal='true'
-      aria-hidden='true'
-      class='hidden fixed inset-0 bg-racing-black/95 backdrop-blur-xl flex items-center justify-center z-50 opacity-0 scale-95 pointer-events-none transition-all duration-300 ease-out p-4 md:p-8'
-    >
-      <button
-        id='closeModal'
-        class='absolute top-4 right-4 md:top-6 md:right-6 bg-racing-surface/80 backdrop-blur-sm text-text-secondary hover:text-text-primary rounded-full w-12 h-12 flex items-center justify-center font-bold shadow-lg z-10 hover:bg-racing-elevated transition-all duration-200'
-        aria-label='Cerrar galería'
-      >
-        <Icon name='close' size='sm' />
-      </button>
-      <button
-        id='prevImage'
-        class='absolute left-4 md:left-8 top-1/2 -translate-y-1/2 bg-racing-surface/80 backdrop-blur-sm text-text-secondary hover:text-text-primary rounded-full w-12 h-12 flex items-center justify-center font-bold shadow-lg z-10 hover:bg-racing-elevated transition-all duration-200 hidden md:flex'
-        aria-label='Imagen anterior'
-      >
-        <Icon name='chevronLeft' />
-      </button>
-      <button
-        id='nextImage'
-        class='absolute right-4 md:right-8 top-1/2 -translate-y-1/2 bg-racing-surface/80 backdrop-blur-sm text-text-secondary hover:text-text-primary rounded-full w-12 h-12 flex items-center justify-center font-bold shadow-lg z-10 hover:bg-racing-elevated transition-all duration-200 hidden md:flex'
-        aria-label='Imagen siguiente'
-      >
-        <Icon name='chevronRight' />
-      </button>
-      <div class='relative w-full h-full flex items-center justify-center'>
-        <div id='imageLoading' class='absolute inset-0 flex items-center justify-center'>
-          <div class='animate-spin rounded-full h-12 w-12 border-2 border-accent-orange/30 border-t-accent-orange' />
-        </div>
-        <img
-          id='modalImage'
-          src=''
-          alt=''
-          class='max-w-full max-h-full object-contain rounded-lg shadow-2xl shadow-black/50'
-          onload="document.getElementById('imageLoading').style.display='none'"
-        />
-      </div>
+<section class={`border-b border-line bg-ink-soft py-20 md:py-28 ${className}`} {...props}>
+  <div class='shell'>
+    <div data-reveal>
+      <SectionHeader
+        index='04'
+        kicker='Galería'
+        title='Galería de imágenes'
+        subtitle='Los mejores momentos de nuestras carreras de resistencia'
+      />
     </div>
 
-  </section>
+    {images.length > 0
+      ? (
+        <div class='grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4' data-reveal>
+          {images.map((img, index) => (
+            <button
+              type='button'
+              class='gallery-item group relative block aspect-[4/5] w-full overflow-hidden border border-line bg-surface text-left transition-colors hover:border-flame/60'
+              data-gallery-index={index}
+              data-full={img.urlModalDesktop}
+              data-full-xl={img.urlModalExtraLarge}
+              data-caption={img.title || img.description || ''}
+              aria-label={`Ampliar imagen ${index + 1} de ${images.length}: ${img.alt}`}
+            >
+              <Image
+                src={img.urlDesktop}
+                alt={img.alt}
+                width={320}
+                height={427}
+                loading='lazy'
+                decoding='async'
+                class='h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]'
+              />
+              <span
+                class='pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100'
+                aria-hidden='true'
+              />
+              {(img.title || img.description) && (
+                <span class='pointer-events-none absolute inset-x-0 bottom-0 translate-y-2 p-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100'>
+                  {(img.title || img.name) && (
+                    <span class='block font-display text-lg font-bold uppercase leading-tight text-paper'>
+                      {img.title || img.name}
+                    </span>
+                  )}
+                  {img.description && (
+                    <span class='mt-0.5 block text-xs leading-snug text-mist'>{img.description}</span>
+                  )}
+                </span>
+              )}
+              <span
+                class='pointer-events-none absolute right-3 top-3 flex h-9 w-9 items-center justify-center border border-line-strong bg-ink/70 text-paper opacity-0 transition-opacity duration-200 group-hover:opacity-100'
+                aria-hidden='true'
+              >
+                <Icon name='expand' size='sm' />
+              </span>
+            </button>
+          ))}
+        </div>
+        )
+      : (
+        <div class='flex flex-col items-start gap-2 border border-dashed border-line-strong bg-surface/50 px-6 py-12' data-reveal>
+          <p class='font-display text-2xl font-bold uppercase text-paper'>Galería sin imágenes disponibles</p>
+          <p class='max-w-2xl text-sm leading-relaxed text-mist'>
+            Las imágenes de carreras aparecerán aquí cuando haya contenido nuevo en Cloudinary. La sección se mantiene visible para que el usuario entienda que el contenido aún no está publicado.
+          </p>
+        </div>
+        )}
+  </div>
 
-    <script>
-document.addEventListener('DOMContentLoaded', () => {
-  const modal = document.getElementById('imageModal')
-  const modalImg = document.getElementById('modalImage')
-  const closeBtn = document.getElementById('closeModal')
-  const prevBtn = document.getElementById('prevImage')
-  const nextBtn = document.getElementById('nextImage')
-  const loadingIndicator = document.getElementById('imageLoading')
-  const galleryImages = document.querySelectorAll('.clickable-img')
-  let currentImageIndex = 0
-  let previousFocus = null
+  <div
+    id='gallery-modal'
+    class='fixed inset-0 z-[80] hidden bg-ink'
+    role='dialog'
+    aria-modal='true'
+    aria-label='Visor de imágenes'
+  >
+    <div class='flex h-full flex-col'>
+      <div class='flex items-center justify-between border-b border-line px-4 py-3 md:px-6'>
+        <p id='gallery-counter' class='font-display text-lg font-bold tracking-[0.12em] text-paper'>01 / 12</p>
+        <button
+          id='gallery-close'
+          type='button'
+          class='inline-flex h-10 w-10 items-center justify-center border border-line-strong text-paper transition-colors hover:border-flame hover:text-flame'
+          aria-label='Cerrar galería'
+        >
+          <Icon name='close' size='sm' />
+        </button>
+      </div>
 
-  const getFocusableElements = () => {
-    return Array.from(modal.querySelectorAll('button, [tabindex]:not([tabindex="-1"])'))
+      <div id='gallery-stage' class='relative flex min-h-0 flex-1 items-center justify-center p-4 md:p-10'>
+        <button
+          id='gallery-prev'
+          type='button'
+          class='absolute left-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-line-strong bg-ink/80 text-paper transition-colors hover:border-flame hover:text-flame md:left-6 md:h-11 md:w-11'
+          aria-label='Imagen anterior'
+        >
+          <Icon name='chevronLeft' size='sm' />
+        </button>
+
+        <div id='gallery-loading' class='absolute inset-0 hidden items-center justify-center'>
+          <span class='h-10 w-10 animate-spin rounded-full border-2 border-flame/30 border-t-flame' aria-hidden='true' />
+        </div>
+
+        <img
+          id='gallery-image'
+          src=''
+          alt=''
+          class='max-h-full max-w-full object-contain opacity-0 transition-opacity duration-200'
+        />
+
+        <button
+          id='gallery-next'
+          type='button'
+          class='absolute right-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-line-strong bg-ink/80 text-paper transition-colors hover:border-flame hover:text-flame md:right-6 md:h-11 md:w-11'
+          aria-label='Imagen siguiente'
+        >
+          <Icon name='chevronRight' size='sm' />
+        </button>
+      </div>
+
+      <div class='border-t border-line px-4 py-4 md:px-6'>
+        <p id='gallery-caption' class='min-h-5 max-w-3xl text-sm leading-relaxed text-mist' />
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const modal = document.getElementById('gallery-modal')
+  const stage = document.getElementById('gallery-stage')
+  const modalImage = document.getElementById('gallery-image') as HTMLImageElement | null
+  const counter = document.getElementById('gallery-counter')
+  const caption = document.getElementById('gallery-caption')
+  const loading = document.getElementById('gallery-loading')
+  const closeBtn = document.getElementById('gallery-close')
+  const prevBtn = document.getElementById('gallery-prev')
+  const nextBtn = document.getElementById('gallery-next')
+  const items = Array.from(document.querySelectorAll<HTMLButtonElement>('.gallery-item'))
+
+  let currentIndex = 0
+  let lastFocused: HTMLElement | null = null
+
+  const pad = (value: number): string => String(value).padStart(2, '0')
+
+  const isOpen = (): boolean => modal !== null && !modal.classList.contains('hidden')
+
+  const pickImageUrl = (item: HTMLButtonElement): string => {
+    const xl = item.dataset.fullXl
+    const base = item.dataset.full ?? ''
+    return window.innerWidth >= 1440 && xl ? xl : base
   }
 
-  const getModalImageUrl = (img) => {
-    const screenWidth = window.innerWidth
+  const showImage = (index: number): void => {
+    if (items.length === 0 || !modalImage) return
+    currentIndex = (index + items.length) % items.length
+    const item = items[currentIndex]
+    if (counter) counter.textContent = `${pad(currentIndex + 1)} / ${pad(items.length)}`
+    if (caption) caption.textContent = item.dataset.caption ?? ''
+    modalImage.alt = item.querySelector('img')?.alt ?? ''
+    modalImage.classList.add('opacity-0')
+    loading?.classList.remove('hidden')
+    loading?.classList.add('flex')
 
-    if (screenWidth < 640) {
-      return img.getAttribute('data-modal-mobile')
-    } else if (screenWidth < 768) {
-      return img.getAttribute('data-modal-tablet')
-    } else if (screenWidth < 1024) {
-      return img.getAttribute('data-modal-desktop')
-    } else if (screenWidth < 1440) {
-      return img.getAttribute('data-modal-large')
-    } else {
-      return img.getAttribute('data-modal-extralarge')
+    const done = (): void => {
+      loading?.classList.add('hidden')
+      loading?.classList.remove('flex')
+      modalImage.classList.remove('opacity-0')
     }
+    modalImage.onload = done
+    modalImage.onerror = done
+    modalImage.src = pickImageUrl(item)
   }
 
-  const openModal = (imgSrc, imgAlt, index) => {
-    previousFocus = document.activeElement
-    currentImageIndex = index
-    loadingIndicator.style.display = 'flex'
-    modalImg.src = imgSrc
-    modalImg.alt = imgAlt
+  const openModal = (index: number): void => {
+    if (!modal) return
+    lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    modal.classList.remove('hidden')
     document.body.style.overflow = 'hidden'
-
-    modal.classList.remove('hidden', 'opacity-0', 'scale-95', 'pointer-events-none')
-    modal.classList.add('opacity-100', 'scale-100', 'pointer-events-auto')
-    modal.removeAttribute('aria-hidden')
-
-    updateNavigationButtons()
+    showImage(index)
     closeBtn?.focus()
   }
 
-  const closeModal = () => {
+  const closeModal = (): void => {
+    if (!modal) return
+    modal.classList.add('hidden')
     document.body.style.overflow = ''
-
-    modal.classList.add('opacity-0', 'scale-95', 'pointer-events-none')
-    modal.classList.remove('opacity-100', 'scale-100', 'pointer-events-auto')
-
-    modal.setAttribute('aria-hidden', 'true')
-    setTimeout(() => {
-      modal.classList.add('hidden')
-      modalImg.src = ''
-      modalImg.alt = ''
-    }, 300)
-
-    previousFocus?.focus()
+    if (modalImage) {
+      modalImage.src = ''
+      modalImage.alt = ''
+    }
+    lastFocused?.focus()
   }
 
-  const showPrevImage = () => {
-    if (currentImageIndex > 0) {
-      currentImageIndex--
-      const prevImg = galleryImages[currentImageIndex]
-      const modalSrc = getModalImageUrl(prevImg)
-      const altText = prevImg.getAttribute('alt') || ''
-      loadingIndicator.style.display = 'flex'
-      modalImg.src = modalSrc
-      modalImg.alt = altText
-      updateNavigationButtons()
-    }
+  const getFocusable = (): HTMLElement[] => {
+    if (!modal) return []
+    return Array.from(modal.querySelectorAll<HTMLElement>('button:not([disabled])'))
   }
 
-  const showNextImage = () => {
-    if (currentImageIndex < galleryImages.length - 1) {
-      currentImageIndex++
-      const nextImg = galleryImages[currentImageIndex]
-      const modalSrc = getModalImageUrl(nextImg)
-      const altText = nextImg.getAttribute('alt') || ''
-      loadingIndicator.style.display = 'flex'
-      modalImg.src = modalSrc
-      modalImg.alt = altText
-      updateNavigationButtons()
-    }
-  }
-
-  const updateNavigationButtons = () => {
-    if (currentImageIndex <= 0) {
-      prevBtn.classList.add('opacity-50', 'cursor-not-allowed')
-    } else {
-      prevBtn.classList.remove('opacity-50', 'cursor-not-allowed')
-    }
-
-    if (currentImageIndex >= galleryImages.length - 1) {
-      nextBtn.classList.add('opacity-50', 'cursor-not-allowed')
-    } else {
-      nextBtn.classList.remove('opacity-50', 'cursor-not-allowed')
-    }
-  }
-
-  galleryImages.forEach((img, index) => {
-    img.addEventListener('click', () => {
-      const modalSrc = getModalImageUrl(img)
-      const altText = img.getAttribute('alt') || ''
-      openModal(modalSrc, altText, index)
-    })
+  items.forEach((item, index) => {
+    item.addEventListener('click', () => openModal(index))
   })
 
-  closeBtn.addEventListener('click', closeModal)
-  prevBtn.addEventListener('click', showPrevImage)
-  nextBtn.addEventListener('click', showNextImage)
+  closeBtn?.addEventListener('click', closeModal)
+  prevBtn?.addEventListener('click', () => showImage(currentIndex - 1))
+  nextBtn?.addEventListener('click', () => showImage(currentIndex + 1))
+  stage?.addEventListener('click', event => {
+    if (event.target === stage) closeModal()
+  })
 
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) {
+  document.addEventListener('keydown', event => {
+    if (!isOpen()) return
+    if (event.key === 'Escape') {
       closeModal()
-    }
-  })
-
-  modal.addEventListener('keydown', (e) => {
-    if (modal.getAttribute('aria-hidden') === 'true') return
-
-    if (e.key === 'Tab') {
-      const focusable = getFocusableElements()
+    } else if (event.key === 'ArrowLeft') {
+      showImage(currentIndex - 1)
+    } else if (event.key === 'ArrowRight') {
+      showImage(currentIndex + 1)
+    } else if (event.key === 'Tab') {
+      const focusable = getFocusable()
       if (focusable.length === 0) return
-
       const first = focusable[0]
       const last = focusable[focusable.length - 1]
-
-      if (e.shiftKey) {
-        if (document.activeElement === first) {
-          e.preventDefault()
-          last.focus()
-        }
-      } else {
-        if (document.activeElement === last) {
-          e.preventDefault()
-          first.focus()
-        }
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
       }
-    } else if (e.key === 'Escape') {
-      closeModal()
-    } else if (e.key === 'ArrowLeft') {
-      showPrevImage()
-    } else if (e.key === 'ArrowRight') {
-      showNextImage()
     }
   })
 
   let touchStartX = 0
-  let touchEndX = 0
-
-  modalImg.addEventListener('touchstart', (e) => {
-    touchStartX = e.changedTouches[0].screenX
-  })
-
-  modalImg.addEventListener('touchend', (e) => {
-    touchEndX = e.changedTouches[0].screenX
-    handleSwipe()
-  })
-
-  const handleSwipe = () => {
-    const swipeThreshold = 50
-    if (touchEndX < touchStartX - swipeThreshold) {
-      showNextImage()
-    } else if (touchEndX > touchStartX + swipeThreshold) {
-      showPrevImage()
-    }
-  }
-})
-    </script>
+  stage?.addEventListener('touchstart', event => {
+    touchStartX = event.changedTouches[0]?.clientX ?? 0
+  }, { passive: true })
+  stage?.addEventListener('touchend', event => {
+    const touchEndX = event.changedTouches[0]?.clientX ?? 0
+    const delta = touchEndX - touchStartX
+    if (Math.abs(delta) < 50) return
+    if (delta < 0) showImage(currentIndex + 1)
+    else showImage(currentIndex - 1)
+  }, { passive: true })
+</script>

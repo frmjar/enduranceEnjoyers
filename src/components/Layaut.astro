@@ -1,8 +1,13 @@
 ---
 import Analytics from '@vercel/analytics/astro'
 import SpeedInsights from '@vercel/speed-insights/astro'
+import '@fontsource-variable/inter'
+import '@fontsource/barlow-condensed/latin-600.css'
+import '@fontsource/barlow-condensed/latin-700.css'
+import '@fontsource/barlow-condensed/latin-800.css'
 import '../styles/global.css'
 import Footer from './Footer.astro'
+import Navbar from './navegacion/Navbar.astro'
 
 export interface Props {
   title?: string
@@ -25,68 +30,68 @@ const fullOgImage = new URL(ogImage, Astro.url.origin).href
 const contactUrl = new URL('/#contacto', Astro.url.origin).href
 
 const jsonLD = JSON.stringify({
-  "@context": "https://schema.org",
-  "@graph": [
+  '@context': 'https://schema.org',
+  '@graph': [
     {
-      "@type": "WebPage",
-      "@id": currentUrl,
-      "url": currentUrl,
-      "name": title,
-      "isPartOf": { "@id": `${Astro.url.origin}/#website` },
-      "about": { "@id": `${Astro.url.origin}/#organization` },
-      "image": { "@id": `${currentUrl}#primaryimage` },
-      "description": description,
-      "inLanguage": "es-ES"
+      '@type': 'WebPage',
+      '@id': currentUrl,
+      url: currentUrl,
+      name: title,
+      isPartOf: { '@id': `${Astro.url.origin}/#website` },
+      about: { '@id': `${Astro.url.origin}/#organization` },
+      image: { '@id': `${currentUrl}#primaryimage` },
+      description,
+      inLanguage: 'es-ES'
     },
     {
-      "@type": "ImageObject",
-      "@id": `${currentUrl}#primaryimage`,
-      "url": fullOgImage,
-      "contentUrl": fullOgImage,
-      "width": 1200,
-      "height": 650,
-      "caption": "Endurance Enjoyers - Equipo de Sim Racing"
+      '@type': 'ImageObject',
+      '@id': `${currentUrl}#primaryimage`,
+      url: fullOgImage,
+      contentUrl: fullOgImage,
+      width: 1200,
+      height: 630,
+      caption: 'Endurance Enjoyers - Equipo de Sim Racing'
     },
     {
-      "@type": "WebSite",
-      "@id": `${Astro.url.origin}/#website`,
-      "url": Astro.url.origin,
-      "name": "Endurance Enjoyers",
-      "publisher": { "@id": `${Astro.url.origin}/#organization` },
-      "inLanguage": "es-ES"
+      '@type': 'WebSite',
+      '@id': `${Astro.url.origin}/#website`,
+      url: Astro.url.origin,
+      name: 'Endurance Enjoyers',
+      publisher: { '@id': `${Astro.url.origin}/#organization` },
+      inLanguage: 'es-ES'
     },
     {
-      "@type": "SportsTeam",
-      "@id": `${Astro.url.origin}/#organization`,
-      "name": "Endurance Enjoyers",
-      "alternateName": "EnduEnjoyers",
-      "url": Astro.url.origin,
-      "logo": {
-        "@type": "ImageObject",
-        "url": new URL('/logoconfondo.webp', Astro.url.origin).href,
-        "width": 512,
-        "height": 512
+      '@type': 'SportsTeam',
+      '@id': `${Astro.url.origin}/#organization`,
+      name: 'Endurance Enjoyers',
+      alternateName: 'EnduEnjoyers',
+      url: Astro.url.origin,
+      logo: {
+        '@type': 'ImageObject',
+        url: new URL('/icon-512.png', Astro.url.origin).href,
+        width: 512,
+        height: 512
       },
-      "sport": "Simracing",
-      "foundingDate": "2024",
-      "sameAs": [
-        "https://x.com/EnduEnjoyers",
-        "https://www.twitch.tv/enduranceenjoyers",
-        "https://www.youtube.com/@EnduranceEnjoyers"
+      sport: 'Simracing',
+      foundingDate: '2024',
+      sameAs: [
+        'https://x.com/EnduEnjoyers',
+        'https://www.twitch.tv/enduranceenjoyers',
+        'https://www.youtube.com/@EnduranceEnjoyers'
       ],
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "contactType": "Team Recruitment",
-        "availableLanguage": ["Spanish", "English"],
-        "url": contactUrl
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'Team Recruitment',
+        availableLanguage: ['Spanish', 'English'],
+        url: contactUrl
       },
-      "areaServed": { "@type": "Country", "name": "Spain" }
+      areaServed: { '@type': 'Country', name: 'Spain' }
     }
   ]
 })
 ---
 
-<html lang='es' role='document'>
+<html lang='es'>
   <head>
     <title>{title}</title>
     <meta charset='UTF-8' />
@@ -95,17 +100,13 @@ const jsonLD = JSON.stringify({
     <meta name='keywords' content={keywords} />
     <meta name='robots' content='index, follow' />
     <meta name='author' content='Endurance Enjoyers' />
-    <meta name='theme-color' content='#0a0a0c' />
+    <meta name='theme-color' content='#0a0a0b' />
 
     <link rel='alternate' hreflang='es' href={currentUrl} />
     <link rel='alternate' hreflang='x-default' href={currentUrl} />
-    <link rel='preconnect' href='https://fonts.googleapis.com' />
-    <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin />
-    <link href='https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700&family=Barlow+Condensed:wght@600;700;800;900&display=swap' rel='stylesheet' />
 
     <meta name='generator' content={Astro.generator} />
     <link rel='canonical' href={currentUrl} />
-    <meta http-equiv='Content-Security-Policy' content='upgrade-insecure-requests' />
 
     <meta property='og:title' content={title} />
     <meta property='og:description' content={description} />
@@ -113,7 +114,7 @@ const jsonLD = JSON.stringify({
     <meta property='og:url' content={currentUrl} />
     <meta property='og:image' content={fullOgImage} />
     <meta property='og:image:width' content='1200' />
-    <meta property='og:image:height' content='650' />
+    <meta property='og:image:height' content='630' />
     <meta property='og:image:alt' content='Endurance Enjoyers - Equipo de Sim Racing' />
     <meta property='og:site_name' content='Endurance Enjoyers' />
     <meta property='og:locale' content='es_ES' />
@@ -128,25 +129,61 @@ const jsonLD = JSON.stringify({
     <link rel='preload' href='/logotextclear.webp' as='image' type='image/webp' />
     <link rel='preconnect' href='https://res.cloudinary.com' />
     <link rel='dns-prefetch' href='https://res.cloudinary.com' />
+    <link rel='preconnect' href='https://i.ytimg.com' />
+    <link rel='dns-prefetch' href='https://i.ytimg.com' />
 
     <link rel='icon' type='image/x-icon' href='/favicon.ico' sizes='16x16 24x24 32x32 48x48 64x64' />
-    <link rel='icon' type='image/png' href='/og-image.png' sizes='192x192' />
-    <link rel='apple-touch-icon' href='/og-image.png' sizes='180x180' />
+    <link rel='icon' type='image/png' href='/icon-192.png' sizes='192x192' />
+    <link rel='icon' type='image/png' href='/icon-512.png' sizes='512x512' />
+    <link rel='apple-touch-icon' href='/apple-touch-icon.png' sizes='180x180' />
     <link rel='manifest' href='/site.webmanifest' />
 
+    <script is:inline>
+      document.documentElement.classList.add('js')
+      window.setTimeout(function () {
+        if (!window.__revealReady) document.documentElement.classList.remove('js')
+      }, 1800)
+    </script>
     <script type='application/ld+json' set:html={jsonLD} />
   </head>
-  <body class='flex flex-col min-h-screen overflow-x-hidden bg-racing-black text-primary'>
-    <a href='#content-start' class='fixed -top-full left-4 z-[999] rounded-lg bg-accent-orange px-4 py-3 font-bold text-racing-black transition-all focus:top-4 focus:outline-none focus:ring-2 focus:ring-accent-cyan'>
+  <body class='flex min-h-screen flex-col bg-ink font-sans text-paper antialiased'>
+    <a
+      href='#content-start'
+      class='sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-flame focus:px-4 focus:py-2 focus:font-display focus:text-lg focus:font-bold focus:uppercase focus:text-ink'
+    >
       Saltar al contenido
     </a>
-    <div class='flex-grow'>
-      <main id='content-start'>
-        <slot />
-      </main>
-      <Analytics />
-      <SpeedInsights />
-    </div>
+    <Navbar />
+    <main id='content-start' class='flex-1'>
+      <slot />
+    </main>
     <Footer />
+    <Analytics />
+    <SpeedInsights />
+
+    <script>
+      const revealWindow = window as Window & { __revealReady?: boolean }
+      revealWindow.__revealReady = true
+
+      const revealItems = document.querySelectorAll<HTMLElement>('[data-reveal]')
+      if (revealItems.length > 0) {
+        if (
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          !('IntersectionObserver' in window)
+        ) {
+          revealItems.forEach(item => item.classList.add('is-visible'))
+        } else {
+          const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+              if (!entry.isIntersecting) return
+              entry.target.classList.add('is-visible')
+              observer.unobserve(entry.target)
+            })
+          }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
+
+          revealItems.forEach(item => observer.observe(item))
+        }
+      }
+    </script>
   </body>
 </html>

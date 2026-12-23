@@ -1,10 +1,21 @@
 import { v2 as cloudinary } from 'cloudinary'
 
-cloudinary.config({
-  cloud_name: import.meta.env.CLOUDINARY_CLOUD_NAME,
-  api_key: import.meta.env.CLOUDINARY_API_KEY,
-  api_secret: import.meta.env.CLOUDINARY_API_SECRET
-})
+const cloudName = import.meta.env.CLOUDINARY_CLOUD_NAME
+const apiKey = import.meta.env.CLOUDINARY_API_KEY
+const apiSecret = import.meta.env.CLOUDINARY_API_SECRET
+
+export const isCloudinaryConfigured =
+  typeof cloudName === 'string' && cloudName.length > 0 &&
+  typeof apiKey === 'string' && apiKey.length > 0 &&
+  typeof apiSecret === 'string' && apiSecret.length > 0
+
+if (isCloudinaryConfigured) {
+  cloudinary.config({
+    cloud_name: cloudName,
+    api_key: apiKey,
+    api_secret: apiSecret
+  })
+}
 
 export enum CloudinaryFolders {
   EnduranceEnjoyers = 'EnduranceEnjoyers/Galeria',
@@ -26,7 +37,6 @@ export const getUrl = ({ publicId, format, width = 1920, height }: { publicId: s
   })
 }
 
-// Función para generar URL optimizada basada en el contexto de uso
 export const getOptimizedUrl = ({
   publicId,
   format,
@@ -73,7 +83,7 @@ export const getOptimizedUrl = ({
       resource_type: 'image',
       type: 'upload',
       transformation: [
-        { width: sizeConfig.width, crop: 'limit' }, // 'limit' mantiene la relación de aspecto
+        { width: sizeConfig.width, crop: 'limit' },
         { quality: 92, fetch_format: 'webp' },
         { flags: 'progressive' },
         { dpr: 'auto' }
@@ -120,7 +130,48 @@ export interface CloudinaryImage {
   alt: string
 }
 
+interface CachedImages {
+  data: CloudinaryImage[]
+  expiresAt: number
+}
+
+const imagesCache = new Map<string, CachedImages>()
+const IMAGES_CACHE_TTL_MS = 5 * 60 * 1000
+
+const mapResource = (img: Record<string, any>): CloudinaryImage => {
+  const context = img?.context?.custom || {}
+
+  return {
+    url: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'gallery', deviceSize: 'desktop' }),
+    urlMobile: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'gallery', deviceSize: 'mobile' }),
+    urlTablet: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'gallery', deviceSize: 'tablet' }),
+    urlDesktop: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'gallery', deviceSize: 'desktop' }),
+    urlLarge: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'gallery', deviceSize: 'large' }),
+    urlExtraLarge: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'gallery', deviceSize: 'extraLarge' }),
+    urlModal: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'modal', deviceSize: 'extraLarge' }),
+    urlModalMobile: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'modal', deviceSize: 'mobile' }),
+    urlModalTablet: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'modal', deviceSize: 'tablet' }),
+    urlModalDesktop: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'modal', deviceSize: 'desktop' }),
+    urlModalLarge: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'modal', deviceSize: 'large' }),
+    urlModalExtraLarge: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'modal', deviceSize: 'extraLarge' }),
+    name: img.display_name,
+    original: img.secure_url,
+    id: img.asset_id,
+    title: context.caption,
+    description: context.alt,
+    alt: context.alt || context.caption || img.display_name
+  }
+}
+
 export const getImages = async ({ cantidad = 12, folder }: { cantidad?: number, folder?: CloudinaryFolders }): Promise<CloudinaryImage[]> => {
+  if (!isCloudinaryConfigured) return []
+
+  const cacheKey = `${folder ?? ''}:${cantidad}`
+  const cached = imagesCache.get(cacheKey)
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data
+  }
+
   try {
     const result = await cloudinary.api.resources_by_asset_folder(folder ?? '', {
       type: 'upload',
@@ -129,30 +180,9 @@ export const getImages = async ({ cantidad = 12, folder }: { cantidad?: number, 
       context: true
     })
 
-    return result.resources.map((img: Record<string, any>) => {
-      const context = img?.context?.custom || {}
-
-      return {
-        url: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'gallery', deviceSize: 'desktop' }),
-        urlMobile: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'gallery', deviceSize: 'mobile' }),
-        urlTablet: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'gallery', deviceSize: 'tablet' }),
-        urlDesktop: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'gallery', deviceSize: 'desktop' }),
-        urlLarge: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'gallery', deviceSize: 'large' }),
-        urlExtraLarge: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'gallery', deviceSize: 'extraLarge' }),
-        urlModal: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'modal', deviceSize: 'extraLarge' }),
-        urlModalMobile: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'modal', deviceSize: 'mobile' }),
-        urlModalTablet: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'modal', deviceSize: 'tablet' }),
-        urlModalDesktop: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'modal', deviceSize: 'desktop' }),
-        urlModalLarge: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'modal', deviceSize: 'large' }),
-        urlModalExtraLarge: getOptimizedUrl({ publicId: img.public_id, format: img.format, context: 'modal', deviceSize: 'extraLarge' }),
-        name: img.display_name,
-        original: img.secure_url,
-        id: img.asset_id,
-        title: context.caption,
-        description: context.alt,
-        alt: context.alt || context.caption || img.display_name
-      }
-    })
+    const images = result.resources.map((img: Record<string, any>) => mapResource(img))
+    imagesCache.set(cacheKey, { data: images, expiresAt: Date.now() + IMAGES_CACHE_TTL_MS })
+    return images
   } catch (error) {
     console.error('Error fetching images from Cloudinary:', error)
     return []

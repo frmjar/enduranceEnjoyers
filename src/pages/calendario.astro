@@ -1,24 +1,25 @@
 ---
+export const prerender = false
+
+import ArrowLeft from '../icons/ArrowLeft.astro'
+import ArrowRight from '../icons/ArrowRight.astro'
 import CardCalendario from '../components/CardCalendario.astro'
 import Layaut from '../components/Layaut.astro'
-import Icon from '../icons/Icon.astro'
-import '../styles/calendario.css'
-import { parseRaceDate, getMonthName, type RaceData, type RaceWithDate } from '../utils/date'
-import { fetchRaces } from '../utils/api'
+import { getRaces } from '../libs/schedule'
+import { getMonthName, withRaceDates, type RaceWithDate } from '../utils/date'
 
-const scheduleData = await fetchRaces(Astro.url.origin)
+const races = withRaceDates(await getRaces())
 
 const today = new Date()
-const year = today.getFullYear()
-
-const races: RaceWithDate[] = scheduleData
-  .map((r) => ({ ...r, date: parseRaceDate(r.Fecha), weekNum: 0 }))
-  .filter((r) => r.date.getFullYear() === year)
-  .sort((a, b) => a.date - b.date)
-
 const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate())
 
-const groupedByMonth: Record<number, RaceWithDate[]> = races.reduce((acc, race) => {
+const years = [...new Set(races.map(race => race.date.getFullYear()))].sort((a, b) => b - a)
+const year = years.includes(today.getFullYear()) ? today.getFullYear() : (years[0] ?? today.getFullYear())
+const yearRaces = races.filter(race => race.date.getFullYear() === year)
+const upcomingCount = yearRaces.filter(race => race.date >= todayStart).length
+const pastCount = yearRaces.length - upcomingCount
+
+const groupedByMonth: Record<number, RaceWithDate[]> = yearRaces.reduce((acc, race) => {
   const month = race.date.getMonth()
   acc[month] = acc[month] || []
   acc[month].push(race)
@@ -26,93 +27,182 @@ const groupedByMonth: Record<number, RaceWithDate[]> = races.reduce((acc, race) 
 }, {} as Record<number, RaceWithDate[]>)
 
 const sortedMonths = Object.keys(groupedByMonth).map(Number).sort((a, b) => a - b)
+const raceLabel = (count: number): string => count === 1 ? 'carrera' : 'carreras'
 
 const seoData = {
   title: `Calendario iRacing ${year} - Carreras de Resistencia | Endurance Enjoyers`,
   description: 'Consulta nuestro calendario completo de carreras de resistencia en iRacing. Eventos semanales, campeonatos especiales y todas las fechas de la temporada actual de Endurance Enjoyers.',
   keywords: 'calendario, eventos, carreras, competiciones, endurance, iRacing, Endurance Enjoyers, calendario iRacing, iRacing calendar',
   canonicalUrl: 'https://enduenjoyers.es/calendario'
-};
+}
 ---
 
-  <Layaut {...seoData}>
-    <script type='application/ld+json' set:html={JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      'itemListElement': [
-        { '@type': 'ListItem', 'position': 1, 'name': 'Inicio', 'item': 'https://enduenjoyers.es' },
-        { '@type': 'ListItem', 'position': 2, 'name': 'Calendario iRacing', 'item': 'https://enduenjoyers.es/calendario' }
-      ]
-    })} />
-    <main class='max-w-8xl mx-auto px-4 py-12 calendario-main'>
-      <div class='text-center mb-16'>
-        <span class='inline-block px-4 py-1.5 bg-accent-orange/10 text-accent-orange text-sm font-semibold rounded-md mb-4 border border-accent-orange/20'>
-          Temporada {year}
-        </span>
-        <h1 class='text-4xl md:text-5xl font-bold text-text-primary mb-4'>Calendario Completo</h1>
-        <p class='text-lg text-text-secondary max-w-3xl mx-auto mb-8'>
-          Consulta todas nuestras carreras y eventos programados para esta temporada. Mantente al día con nuestras actividades y no te pierdas ninguna competición.
-        </p>
-        <div class='flex items-center justify-center gap-2'>
-          <div class='w-12 h-1 bg-gradient-to-r from-transparent to-accent-cyan rounded-full' />
-          <div class='w-24 h-1.5 bg-accent-cyan rounded-full' />
-          <div class='w-12 h-1 bg-gradient-to-l from-transparent to-accent-cyan rounded-full' />
-        </div>
-      </div>
+<Layaut {...seoData}>
+  <script type='application/ld+json' set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://enduenjoyers.es' },
+      { '@type': 'ListItem', position: 2, name: 'Calendario iRacing', item: 'https://enduenjoyers.es/calendario' }
+    ]
+  })} />
 
-      {sortedMonths.length > 0
+  <section class='border-b border-line bg-ink py-10 md:py-14'>
+    <div class='shell'>
+      <nav aria-label='Migas de pan' class='text-[11px] font-semibold uppercase tracking-[0.16em] text-mute'>
+        <a href='/' class='transition-colors hover:text-paper'>Inicio</a>
+        <span class='mx-2' aria-hidden='true'>/</span>
+        <span class='text-paper'>Calendario</span>
+      </nav>
+
+      <div class='mt-8 grid gap-8 lg:grid-cols-12 lg:items-end'>
+        <div class='lg:col-span-8'>
+          <p class='eyebrow'>Temporada {year}</p>
+          <h1 class='mt-4 font-display text-[clamp(3rem,8vw,6.5rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.02em] text-paper'>
+            Calendario<br /><span class='text-flame'>iRacing</span>
+          </h1>
+          <p class='mt-5 max-w-2xl text-base leading-relaxed text-mist md:text-lg'>
+            Consulta todas nuestras carreras y eventos programados para esta temporada. Mantente al día con nuestras actividades y no te pierdas ninguna competición.
+          </p>
+        </div>
+
+        <dl class='grid grid-cols-3 gap-px border border-line bg-line lg:col-span-4'>
+          <div class='bg-ink p-4 md:p-5'>
+            <dt class='meta-label'>Carreras</dt>
+            <dd class='mt-1.5 font-display text-4xl font-extrabold leading-none text-paper'>{yearRaces.length}</dd>
+          </div>
+          <div class='bg-ink p-4 md:p-5'>
+            <dt class='meta-label'>Próximas</dt>
+            <dd class='mt-1.5 font-display text-4xl font-extrabold leading-none text-flame'>{upcomingCount}</dd>
+          </div>
+          <div class='bg-ink p-4 md:p-5'>
+            <dt class='meta-label'>Finalizadas</dt>
+            <dd class='mt-1.5 font-display text-4xl font-extrabold leading-none text-paper'>{pastCount}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class='bg-ink-soft py-14 md:py-20'>
+    <div class='shell'>
+      {yearRaces.length > 0
         ? (
-          <div class='space-y-16'>
-            {sortedMonths.map((monthIndex) => (
-              <div class='mb-10'>
-                <div class='flex items-center gap-4 mb-8'>
-                  <div class='flex items-center justify-center w-14 h-14 bg-accent-orange rounded-lg'>
-                    <Icon name='calendar' class='text-white w-7 h-7' />
-                  </div>
-                  <div>
-                    <h2 class='text-2xl md:text-3xl font-bold text-text-primary'>
+          <>
+            <div class='mb-10 flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-center sm:justify-between'>
+              <div class='flex flex-wrap items-center gap-2' role='group' aria-label='Filtrar carreras'>
+                <button
+                  type='button'
+                  class='inline-flex items-center gap-2 border border-line-strong px-4 py-2 font-display text-base font-bold uppercase tracking-wide text-mist transition-colors hover:border-paper hover:text-paper aria-pressed:border-flame aria-pressed:bg-flame aria-pressed:text-ink'
+                  data-filter='all'
+                  aria-pressed='true'
+                >
+                  Todas <span class='font-sans text-[10px] font-semibold tracking-wider opacity-70'>{yearRaces.length}</span>
+                </button>
+                <button
+                  type='button'
+                  class='inline-flex items-center gap-2 border border-line-strong px-4 py-2 font-display text-base font-bold uppercase tracking-wide text-mist transition-colors hover:border-paper hover:text-paper aria-pressed:border-flame aria-pressed:bg-flame aria-pressed:text-ink'
+                  data-filter='upcoming'
+                  aria-pressed='false'
+                >
+                  Próximas <span class='font-sans text-[10px] font-semibold tracking-wider opacity-70'>{upcomingCount}</span>
+                </button>
+                <button
+                  type='button'
+                  class='inline-flex items-center gap-2 border border-line-strong px-4 py-2 font-display text-base font-bold uppercase tracking-wide text-mist transition-colors hover:border-paper hover:text-paper aria-pressed:border-flame aria-pressed:bg-flame aria-pressed:text-ink'
+                  data-filter='past'
+                  aria-pressed='false'
+                >
+                  Finalizadas <span class='font-sans text-[10px] font-semibold tracking-wider opacity-70'>{pastCount}</span>
+                </button>
+              </div>
+              <p id='filter-status' class='text-xs text-mute' role='status' aria-live='polite'>
+                Mostrando {yearRaces.length} {raceLabel(yearRaces.length)}
+              </p>
+            </div>
+
+            <div id='calendar-months' class='space-y-16'>
+              {sortedMonths.map(monthIndex => (
+                <section data-month={monthIndex} aria-labelledby={`month-${monthIndex}`}>
+                  <div class='mb-6 flex items-center gap-4'>
+                    <h2 id={`month-${monthIndex}`} class='font-display text-3xl font-extrabold uppercase leading-none text-paper md:text-4xl'>
                       {getMonthName(monthIndex)}
                     </h2>
-                    <span class='text-sm text-text-muted'>{year}</span>
+                    <span class='text-[11px] font-semibold uppercase tracking-[0.18em] text-mute'>
+                      {year} · {groupedByMonth[monthIndex].length} {raceLabel(groupedByMonth[monthIndex].length)}
+                    </span>
+                    <span class='h-px flex-1 bg-line' aria-hidden='true' />
                   </div>
-                  <div class='flex-1 h-px bg-border-subtle' />
-                </div>
-
-                <div class='grid gap-6 md:grid-cols-3 lg:grid-cols-4 max-w-8xl mx-auto'>
-                  {groupedByMonth[monthIndex].map((race) => {
-                    const isPastEvent = race.date < todayStart
-
-                    return (
-                      <div class={isPastEvent ? 'past-event' : ''}>
-                        <CardCalendario race={race} />
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
+                  <div class='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
+                    {groupedByMonth[monthIndex].map(race => {
+                      const isPast = race.date < todayStart
+                      return (
+                        <div class='h-full' data-race-item data-status={isPast ? 'past' : 'upcoming'}>
+                          <CardCalendario race={race} showStatus />
+                        </div>
+                      )
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </>
           )
         : (
-          <div class='text-center py-16 bg-racing-surface/50 rounded-lg border border-border-subtle p-8'>
-            <div class='w-20 h-20 bg-racing-elevated rounded-lg flex items-center justify-center mx-auto mb-6 border border-border-subtle'>
-              <Icon name='calendar' size='lg' class='text-text-muted' />
-            </div>
-            <h3 class='text-xl font-semibold mb-2 text-text-primary'>No hay eventos programados</h3>
-            <p class='text-text-muted text-lg'>
+          <div class='panel flex flex-col items-start gap-3 p-8 md:p-10'>
+            <p class='eyebrow'>Temporada {year}</p>
+            <h2 class='font-display text-4xl font-extrabold uppercase text-paper'>No hay eventos programados</h2>
+            <p class='max-w-2xl text-sm leading-relaxed text-mist md:text-base'>
               Actualmente no hay carreras o eventos programados para este año. Vuelve a consultar más adelante.
             </p>
           </div>
           )}
 
-      <div class='mt-16 text-center'>
-        <a
-          href='/'
-          class='group inline-flex items-center gap-3 bg-racing-surface hover:bg-racing-elevated text-text-primary font-medium py-3 px-6 rounded-lg transition-all duration-200 border border-border-subtle hover:border-accent-cyan/40'
-        >
-          <Icon name='arrowLeft' class='transition-transform duration-300 group-hover:-translate-x-1' />
-          <span>Volver a la página principal</span>
+      <div class='mt-16 flex flex-wrap items-center gap-3 border-t border-line pt-8'>
+        <a href='/#contacto' class='btn btn-primary'>
+          Únete al equipo
+          <ArrowRight size='sm' class='arrow' />
+        </a>
+        <a href='/' class='btn btn-secondary'>
+          <ArrowLeft size='sm' />
+          Volver al inicio
         </a>
       </div>
-    </main>
-  </Layaut>
+    </div>
+  </section>
+</Layaut>
+
+<script>
+  const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'))
+  const raceItems = Array.from(document.querySelectorAll<HTMLElement>('[data-race-item]'))
+  const monthSections = Array.from(document.querySelectorAll<HTMLElement>('[data-month]'))
+  const status = document.getElementById('filter-status')
+
+  if (filterButtons.length > 0 && raceItems.length > 0) {
+    const applyFilter = (filter: string): void => {
+      let visible = 0
+      raceItems.forEach(item => {
+        const show = filter === 'all' || item.dataset.status === filter
+        item.hidden = !show
+        if (show) visible++
+      })
+
+      monthSections.forEach(section => {
+        const hasVisible = Array.from(section.querySelectorAll<HTMLElement>('[data-race-item]')).some(item => !item.hidden)
+        section.hidden = !hasVisible
+      })
+
+      if (status) {
+        status.textContent = `Mostrando ${visible} ${visible === 1 ? 'carrera' : 'carreras'}`
+      }
+    }
+
+    filterButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.filter ?? 'all'
+        filterButtons.forEach(other => other.setAttribute('aria-pressed', String(other === button)))
+        applyFilter(filter)
+      })
+    })
+  }
+</script>

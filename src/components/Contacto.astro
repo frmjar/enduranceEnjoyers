@@ -1,5 +1,5 @@
 ---
-import SectionTitle from './SectionTitle.astro'
+import SectionHeader from './SectionHeader.astro'
 import Formulario from './contacto/Formulario.astro'
 import Requisitos from './contacto/Requisitos.astro'
 import Social from './contacto/Social.astro'
@@ -9,29 +9,28 @@ export interface Props {
   class?: string
 }
 
-const { id, class: className } = Astro.props;
+const { id, class: className = '' } = Astro.props
 ---
 
-  <section id={id} class={`spacing-section ${className || ''}`}>
-    <div class='container mx-auto spacing-container'>
-      <div class='max-w-6xl mx-auto'>
+<section id={id} class={`border-b border-line bg-ink py-20 md:py-28 ${className}`}>
+  <div class='shell'>
+    <div data-reveal>
+      <SectionHeader
+        index='05'
+        kicker='Contacto'
+        title='Únete al equipo'
+        subtitle='¿Estás interesado en unirte a nosotros? ¡Nos encantaría saber de ti!'
+      />
+    </div>
 
-        <SectionTitle
-          title='Únete al equipo'
-          subtitle='¿Estás interesado en unirte a nosotros? ¡Nos encantaría saber de ti!'
-        />
-
-      <!-- Contenedor principal -->
-        <div class='grid grid-cols-1 lg:grid-cols-3 gap-8'>
-          <div class='space-y-6'>
-            <Requisitos />
-            <Social />
-          </div>
-
-          <div class='lg:col-span-2'>
-            <Formulario />
-          </div>
-        </div>
+    <div class='grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6'>
+      <div class='space-y-5 lg:col-span-4' data-reveal>
+        <Requisitos />
+        <Social />
+      </div>
+      <div class='lg:col-span-8' data-reveal>
+        <Formulario />
       </div>
     </div>
-  </section>
+  </div>
+</section>

@@ -1,5 +1,6 @@
 ---
 import Icon from '../icons/Icon.astro'
+import Youtube from '../icons/Youtube.astro'
 
 export interface Props {
   variant?: 'footer' | 'navbar'
@@ -7,25 +8,35 @@ export interface Props {
 
 const { variant = 'footer' } = Astro.props
 
-const hoverClass = variant === 'footer' ? 'hover:-translate-y-0.5' : ''
-const textColor = variant === 'footer' ? 'text-secondary' : 'text-text-secondary'
+const linkClass = variant === 'footer'
+  ? 'inline-flex h-10 w-10 items-center justify-center border border-line text-mist transition-colors hover:border-flame hover:text-flame'
+  : 'inline-flex h-11 w-11 items-center justify-center border border-line-strong text-mist transition-colors hover:border-flame hover:text-flame'
 ---
 
 <a
   href='https://x.com/EnduEnjoyers'
   target='_blank'
   rel='noopener noreferrer'
-  class={`p-3 rounded-lg bg-racing-surface hover:bg-racing-elevated ${textColor} hover:text-accent-cyan transition-all ${hoverClass}`}
-  aria-label='Twitter'
+  class={linkClass}
+  aria-label='X (Twitter) de Endurance Enjoyers'
 >
-  <Icon name='twitter' class='w-5 h-5' />
+  <Icon name='twitter' size='sm' />
 </a>
 <a
   href='https://www.twitch.tv/enduranceenjoyers'
   target='_blank'
   rel='noopener noreferrer'
-  class={`p-3 rounded-lg bg-racing-surface hover:bg-racing-elevated ${textColor} hover:text-accent-cyan transition-all ${hoverClass}`}
-  aria-label='Twitch'
+  class={linkClass}
+  aria-label='Twitch de Endurance Enjoyers'
 >
-  <Icon name='twitch' class='w-5 h-5' />
+  <Icon name='twitch' size='sm' />
+</a>
+<a
+  href='https://www.youtube.com/@EnduranceEnjoyers'
+  target='_blank'
+  rel='noopener noreferrer'
+  class={linkClass}
+  aria-label='Canal de YouTube de Endurance Enjoyers'
+>
+  <Youtube size='sm' />
 </a>

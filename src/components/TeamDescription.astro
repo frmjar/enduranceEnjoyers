@@ -1,14 +1,13 @@
 ---
 import { Image } from 'astro:assets'
-import { getUrl } from '../libs/cloudinary'
-
-const teamLogoUrl = getUrl({ publicId: 'General/skincar' })
+import banner from '../assets/banner.webp'
+import SectionHeader from './SectionHeader.astro'
 
 export interface Props {
   class?: string
 }
 
-const { class: className = '', ...props } = Astro.props;
+const { class: className = '', ...props } = Astro.props
 
 const stats: Array<{ value: string, label: string }> = [
   { value: 'iRacing', label: 'Plataforma' },
@@ -18,43 +17,60 @@ const stats: Array<{ value: string, label: string }> = [
 ]
 ---
 
-<section class={`py-16 md:py-24 lg:py-28 relative overflow-hidden ${className}`} itemscope itemtype='https://schema.org/SportsTeam' {...props}>
-  <div class='absolute inset-0 noise-overlay pointer-events-none' />
-
-  <div class='max-w-7xl mx-auto px-6 sm:px-8 md:px-12 lg:px-16'>
-    <div class='relative grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20'>
-      <div class='space-y-6'>
-        <span class='badge badge-orange'>¿Quiénes somos?</span>
-        <p class='text-xl md:text-2xl font-medium text-text-primary leading-relaxed' itemprop='description'>
-          Endurance Enjoyers es un equipo de simracing enfocado en las carreras de resistencia dentro de iRacing. Combinamos la pasión por el automovilismo virtual con un entorno colaborativo, relajado y libre de presiones competitivas.
-        </p>
-      </div>
-
-      <div class='space-y-6'>
-        <span class='badge badge-cyan'>Nuestra filosofía</span>
-        <p class='text-xl md:text-2xl font-medium text-text-primary leading-relaxed'>
-          Priorizamos la experiencia compartida, el respeto en pista y el compañerismo. Valoramos la mejora constante y el disfrute colectivo por encima del resultado.
-        </p>
-      </div>
+<section
+  class={`border-b border-line bg-ink py-20 md:py-28 ${className}`}
+  itemscope
+  itemtype='https://schema.org/SportsTeam'
+  {...props}
+>
+  <div class='shell'>
+    <div data-reveal>
+      <SectionHeader
+        index='01'
+        kicker='Equipo'
+        title='¿Quiénes somos?'
+        subtitle='Pasión por el automovilismo virtual, compañerismo y respeto en pista.'
+      />
     </div>
 
-    <div class='grid grid-cols-2 md:grid-cols-4 gap-4 mt-12 md:mt-16'>
-      {stats.map((stat, i) => (
-        <div key={i} class='card p-6 text-center hover:border-accent-cyan/30'>
-          <p class='text-2xl md:text-3xl font-black text-accent-cyan font-heading'>{stat.value}</p>
-          <p class='text-sm text-muted uppercase tracking-wider mt-1'>{stat.label}</p>
+    <div class='grid gap-10 lg:grid-cols-12 lg:gap-14' data-reveal>
+      <div class='space-y-10 lg:col-span-7'>
+        <div class='max-w-2xl'>
+          <p class='eyebrow'>Quiénes somos</p>
+          <p class='mt-4 text-xl font-medium leading-snug text-paper md:text-2xl' itemprop='description'>
+            Endurance Enjoyers es un equipo de simracing enfocado en las carreras de resistencia dentro de iRacing. Combinamos la pasión por el automovilismo virtual con un entorno colaborativo, relajado y libre de presiones competitivas.
+          </p>
         </div>
-      ))}
-    </div>
-  </div>
+        <div class='max-w-2xl'>
+          <p class='eyebrow'>Nuestra filosofía</p>
+          <p class='mt-4 text-xl font-medium leading-snug text-paper md:text-2xl'>
+            Priorizamos la experiencia compartida, el respeto en pista y el compañerismo. Valoramos la mejora constante y el disfrute colectivo por encima del resultado.
+          </p>
+        </div>
+      </div>
 
-  <div class='mt-12 md:mt-16 lg:mt-20 px-4 sm:px-6 md:px-8'>
-    <Image
-      src={teamLogoUrl}
-      alt='Endurance Enjoyers - Coche de carreras de resistencia'
-      class='mx-auto w-full max-w-sm sm:max-w-lg md:max-w-2xl lg:max-w-4xl xl:max-w-5xl opacity-70 hover:opacity-100 transition-opacity duration-500'
-      inferSize
-      itemprop='logo'
-    />
+      <div class='lg:col-span-5 lg:border-l lg:border-line lg:pl-10'>
+        <div class='grid grid-cols-2 gap-px border border-line bg-line'>
+          {stats.map(stat => (
+            <div class='bg-ink p-5 md:p-6'>
+              <p class='meta-label'>{stat.label}</p>
+              <p class='mt-2 font-display text-2xl font-extrabold uppercase leading-none text-paper sm:text-3xl md:text-4xl'>
+                {stat.value}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class='mt-14 md:mt-20' data-reveal>
+      <Image
+        src={banner}
+        alt='Endurance Enjoyers — coches del equipo en pista'
+        class='w-full border border-line'
+        loading='lazy'
+        decoding='async'
+      />
+    </div>
   </div>
 </section>

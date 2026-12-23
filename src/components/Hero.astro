@@ -1,0 +1,163 @@
+---
+import { Image } from 'astro:assets'
+import skincarFallback from '../assets/skincar.webp'
+import ArrowRight from '../icons/ArrowRight.astro'
+import { getUrl, isCloudinaryConfigured } from '../libs/cloudinary'
+import { getShortMonthName, type RaceWithDate } from '../utils/date'
+
+export interface Props {
+  nextRace?: RaceWithDate | null
+  seasonYear: number
+  seasonRaceCount: number
+  seasonWeekCount: number
+}
+
+const {
+  nextRace = null,
+  seasonYear,
+  seasonRaceCount,
+  seasonWeekCount
+} = Astro.props
+
+const skincarSrc = isCloudinaryConfigured
+  ? getUrl({ publicId: 'General/skincar', width: 1920 })
+  : skincarFallback
+
+const now = new Date()
+const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+
+let countdownLabel = ''
+if (nextRace) {
+  const raceDay = new Date(nextRace.date.getFullYear(), nextRace.date.getMonth(), nextRace.date.getDate())
+  const days = Math.round((raceDay.getTime() - todayStart.getTime()) / 86_400_000)
+  countdownLabel = days <= 0 ? 'Es hoy' : days === 1 ? 'Mañana' : `En ${days} días`
+}
+---
+
+<section id='home' class='relative overflow-hidden border-b border-line bg-ink'>
+  <div class='pointer-events-none absolute inset-0' aria-hidden='true'>
+    <div class='absolute -right-40 -top-52 h-[560px] w-[560px] rounded-full bg-flame/10 blur-[130px]'></div>
+    <div class='absolute inset-y-0 left-1/2 hidden w-px bg-line lg:block'></div>
+  </div>
+
+  <div class='shell relative pt-12 md:pt-16 lg:pt-20'>
+    <div class='grid items-end gap-10 lg:grid-cols-12 lg:gap-10'>
+      <div class='lg:col-span-8'>
+        <p class='eyebrow'>Simracing · iRacing · Resistencia</p>
+        <h1 class='mt-5 font-display text-[clamp(3.5rem,10.2vw,8.6rem)] font-extrabold uppercase leading-[0.84] tracking-[-0.02em] text-paper'>
+          Endurance<br />
+          <span class='text-flame'>Enjoyers</span><span class='text-paper'>.</span>
+        </h1>
+        <p class='mt-6 max-w-2xl text-base leading-relaxed text-mist md:mt-8 md:text-lg'>
+          Equipo español de simracing especializado en carreras de resistencia en iRacing. Pasión por el automovilismo virtual, compañerismo y respeto en pista.
+        </p>
+        <div class='mt-8 flex flex-wrap items-center gap-3'>
+          <a href='#contacto' class='btn btn-primary'>
+            Únete al equipo
+            <ArrowRight size='sm' class='arrow' />
+          </a>
+          <a href='#calendario' class='btn btn-secondary'>Próximas carreras</a>
+        </div>
+      </div>
+
+      <div class='lg:col-span-4'>
+        <aside class='panel relative overflow-hidden p-6 md:p-7' data-reveal>
+          <div class='absolute inset-y-0 right-0 w-1 bg-flame' aria-hidden='true'></div>
+
+          {nextRace
+            ? (
+              <>
+                <p class='eyebrow'>Próxima carrera</p>
+                <div class='mt-5 flex items-end justify-between gap-4'>
+                  <div>
+                    <p class='font-display text-6xl font-extrabold leading-none text-paper'>
+                      {nextRace.date.getDate()}
+                    </p>
+                    <p class='mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-flame'>
+                      {getShortMonthName(nextRace.date.getMonth())} {nextRace.date.getFullYear()}
+                    </p>
+                  </div>
+                  <div class='text-right'>
+                    <p class='meta-label'>Cuenta atrás</p>
+                    <p class='mt-1 font-display text-xl font-bold uppercase text-paper'>{countdownLabel}</p>
+                  </div>
+                </div>
+                <div class='mt-5 border-t border-line pt-4'>
+                  <p class='font-display text-2xl font-bold uppercase leading-tight text-paper'>{nextRace.Serie}</p>
+                  <p class='mt-1 text-sm font-medium text-flame'>{nextRace.Circuito}</p>
+                </div>
+                <dl class='mt-4 flex flex-wrap gap-x-6 gap-y-2'>
+                  <div>
+                    <dt class='meta-label'>Duración</dt>
+                    <dd class='mt-0.5 text-sm font-medium text-paper'>{nextRace.Duracion}</dd>
+                  </div>
+                  <div>
+                    <dt class='meta-label'>Coches</dt>
+                    <dd class='mt-0.5 text-sm font-medium text-paper'>{nextRace.Coches}</dd>
+                  </div>
+                </dl>
+                <a href='/calendario' class='mt-6 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-paper transition-colors hover:text-flame'>
+                  Calendario completo
+                  <ArrowRight size='sm' />
+                </a>
+              </>
+              )
+            : seasonRaceCount > 0
+              ? (
+                <>
+                  <p class='eyebrow'>Temporada {seasonYear}</p>
+                  <p class='mt-5 font-display text-5xl font-extrabold uppercase leading-[0.9] text-paper'>
+                    Temporada<br /><span class='text-flame'>finalizada</span>
+                  </p>
+                  <p class='mt-4 text-sm leading-relaxed text-mist'>
+                    La temporada {seasonYear} ha llegado a su fin. Consulta todas las citas y prepárate para la próxima.
+                  </p>
+                  <dl class='mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4'>
+                    <div>
+                      <dt class='meta-label'>Carreras</dt>
+                      <dd class='mt-1 font-display text-3xl font-bold leading-none text-paper'>{seasonRaceCount}</dd>
+                    </div>
+                    <div>
+                      <dt class='meta-label'>Semanas</dt>
+                      <dd class='mt-1 font-display text-3xl font-bold leading-none text-paper'>{seasonWeekCount}</dd>
+                    </div>
+                  </dl>
+                  <a href='/calendario' class='btn btn-secondary btn-sm mt-6 w-full'>
+                    Ver calendario completo
+                    <ArrowRight size='sm' class='arrow' />
+                  </a>
+                </>
+                )
+              : (
+                <>
+                  <p class='eyebrow'>Calendario</p>
+                  <p class='mt-5 font-display text-5xl font-extrabold uppercase leading-[0.9] text-paper'>
+                    Nueva<br /><span class='text-flame'>temporada</span>
+                  </p>
+                  <p class='mt-4 text-sm leading-relaxed text-mist'>
+                    El calendario de la próxima temporada se publicará aquí muy pronto.
+                  </p>
+                  <a href='/calendario' class='btn btn-secondary btn-sm mt-6 w-full'>
+                    Ver calendario
+                    <ArrowRight size='sm' class='arrow' />
+                  </a>
+                </>
+                )}
+        </aside>
+      </div>
+    </div>
+
+    <div class='relative mt-10 md:mt-14'>
+      <Image
+        src={skincarSrc}
+        alt='Monoplazas y turismos del equipo Endurance Enjoyers'
+        width={1920}
+        height={480}
+        loading='eager'
+        fetchpriority='high'
+        decoding='async'
+        class='h-auto w-full select-none'
+      />
+    </div>
+  </div>
+</section>

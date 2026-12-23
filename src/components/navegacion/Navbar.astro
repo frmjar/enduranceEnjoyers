@@ -1,0 +1,202 @@
+---
+import Icon from '../../icons/Icon.astro'
+import SocialLinks from '../SocialLinks.astro'
+
+const pathname = Astro.url.pathname
+const isHome = pathname === '/'
+const isCalendarPage = pathname.startsWith('/calendario')
+
+const links = [
+  { id: 'home', label: 'Inicio' },
+  { id: 'calendario', label: 'Calendario' },
+  { id: 'novedades', label: 'Novedades' },
+  { id: 'galeria', label: 'Galería' },
+  { id: 'contacto', label: 'Contacto' }
+]
+
+const hrefFor = (id: string): string => isHome ? `#${id}` : `/#${id}`
+const contactHref = isHome ? '#contacto' : '/#contacto'
+---
+
+<header class='sticky top-0 z-50 border-b border-line bg-ink/95 backdrop-blur-md'>
+  <div class='shell flex h-16 items-center justify-between gap-6 md:h-[72px]'>
+    <a href='/' class='shrink-0' aria-label='Endurance Enjoyers — Inicio'>
+      <img
+        src='/logotextclear.webp'
+        alt='Endurance Enjoyers'
+        width='1872'
+        height='402'
+        class='h-7 w-auto md:h-8'
+      />
+    </a>
+
+    <nav class='hidden lg:block' aria-label='Navegación principal'>
+      <ul class='flex items-center gap-7'>
+        {links.map(link => {
+          const calendarActive = link.id === 'calendario' && isCalendarPage
+          const href = calendarActive ? '/calendario' : hrefFor(link.id)
+          return (
+            <li>
+              <a
+                href={href}
+                class='nav-link'
+                data-nav-link={isHome && !calendarActive ? link.id : undefined}
+                data-active={isHome && link.id === 'home' ? 'true' : undefined}
+                aria-current={calendarActive ? 'page' : undefined}
+              >
+                {link.label}
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+
+    <div class='flex items-center gap-3'>
+      <a href={contactHref} class='btn btn-primary btn-sm hidden sm:inline-flex'>Únete al equipo</a>
+      <button
+        id='menu-open'
+        type='button'
+        class='inline-flex h-10 w-10 items-center justify-center border border-line-strong text-paper transition-colors hover:border-paper lg:hidden'
+        aria-label='Abrir menú'
+        aria-controls='mobile-menu'
+        aria-expanded='false'
+      >
+        <Icon name='menu' size='sm' />
+      </button>
+    </div>
+  </div>
+</header>
+
+<div
+  id='mobile-menu'
+  class='fixed inset-0 z-[70] hidden bg-ink lg:hidden'
+  role='dialog'
+  aria-modal='true'
+  aria-label='Menú de navegación'
+>
+  <div class='flex h-full flex-col'>
+    <div class='shell flex h-16 shrink-0 items-center justify-between border-b border-line'>
+      <a href='/' class='shrink-0' aria-label='Endurance Enjoyers — Inicio'>
+        <img src='/logotextclear.webp' alt='Endurance Enjoyers' width='1872' height='402' class='h-7 w-auto' />
+      </a>
+      <button
+        id='menu-close'
+        type='button'
+        class='inline-flex h-10 w-10 items-center justify-center border border-line-strong text-paper transition-colors hover:border-paper'
+        aria-label='Cerrar menú'
+      >
+        <Icon name='close' size='sm' />
+      </button>
+    </div>
+
+    <nav class='shell flex-1 overflow-y-auto py-6' aria-label='Navegación móvil'>
+      <ul class='flex flex-col'>
+        {links.map((link, i) => {
+          const href = link.id === 'calendario' && isCalendarPage ? '/calendario' : hrefFor(link.id)
+          return (
+            <li class='border-b border-line'>
+              <a
+                href={href}
+                class='group flex items-center justify-between py-4 font-display text-4xl font-extrabold uppercase leading-none text-paper'
+                aria-current={link.id === 'calendario' && isCalendarPage ? 'page' : undefined}
+              >
+                <span>
+                  <span class='mr-3 align-middle font-sans text-[10px] font-semibold tracking-[0.2em] text-flame'>0{i + 1}</span>
+                  {link.label}
+                </span>
+                <Icon name='arrowRight' size='sm' class='text-mute transition-transform group-hover:translate-x-1 group-hover:text-flame' />
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+
+      <div class='mt-8 flex flex-col gap-5'>
+        <a href={contactHref} class='btn btn-primary w-full'>Únete al equipo</a>
+        <div class='flex items-center gap-2'>
+          <SocialLinks variant='navbar' />
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<script>
+  const menu = document.getElementById('mobile-menu')
+  const openBtn = document.getElementById('menu-open')
+  const closeBtn = document.getElementById('menu-close')
+
+  const getFocusable = (): HTMLElement[] => {
+    if (!menu) return []
+    return Array.from(menu.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'))
+  }
+
+  const openMenu = (): void => {
+    if (!menu || !openBtn) return
+    menu.classList.remove('hidden')
+    document.body.style.overflow = 'hidden'
+    openBtn.setAttribute('aria-expanded', 'true')
+    closeBtn?.focus()
+  }
+
+  const closeMenu = (): void => {
+    if (!menu || !openBtn) return
+    menu.classList.add('hidden')
+    document.body.style.overflow = ''
+    openBtn.setAttribute('aria-expanded', 'false')
+    openBtn.focus()
+  }
+
+  openBtn?.addEventListener('click', openMenu)
+  closeBtn?.addEventListener('click', closeMenu)
+  menu?.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu))
+
+  document.addEventListener('keydown', event => {
+    if (!menu || menu.classList.contains('hidden')) return
+    if (event.key === 'Escape') {
+      closeMenu()
+      return
+    }
+    if (event.key === 'Tab') {
+      const focusable = getFocusable()
+      if (focusable.length === 0) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+  })
+
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', event => {
+    if (event.matches && menu && !menu.classList.contains('hidden')) {
+      menu.classList.add('hidden')
+      document.body.style.overflow = ''
+      openBtn?.setAttribute('aria-expanded', 'false')
+    }
+  })
+
+  // Resalta la sección visible en la navegación de escritorio (solo en la home)
+  const navLinks = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-link]'))
+  if (navLinks.length > 0) {
+    const sections = navLinks
+      .map(link => document.getElementById(link.dataset.navLink ?? ''))
+      .filter((section): section is HTMLElement => section !== null)
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return
+        navLinks.forEach(link => {
+          link.dataset.active = String(link.dataset.navLink === entry.target.id)
+        })
+      })
+    }, { rootMargin: '-40% 0px -55% 0px' })
+
+    sections.forEach(section => observer.observe(section))
+  }
+</script>
