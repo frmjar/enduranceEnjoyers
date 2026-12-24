@@ -2,6 +2,8 @@
 import CardCalendario from '../components/CardCalendario.astro'
 import Layaut from '../components/Layaut.astro'
 import Icon from '../icons/Icon.astro'
+import NavbarMovil from '../components/navegacion/NavbarMovil.astro'
+import NavbarPc from '../components/navegacion/NavbarPc.astro'
 import '../styles/calendario.css'
 import { parseRaceDate, getMonthName, type RaceData, type RaceWithDate } from '../utils/date'
 import { fetchRaces } from '../utils/api'
@@ -26,6 +28,14 @@ const groupedByMonth: Record<number, RaceWithDate[]> = races.reduce((acc, race) 
 }, {} as Record<number, RaceWithDate[]>)
 
 const sortedMonths = Object.keys(groupedByMonth).map(Number).sort((a, b) => a - b)
+const upcomingCount = races.filter((race) => race.date >= new Date(today.getFullYear(), today.getMonth(), today.getDate())).length
+const siteLinks = [
+  { href: '/', label: 'Inicio' },
+  { href: '/#equipo', label: 'El equipo' },
+  { href: '/calendario', label: 'Calendario' },
+  { href: '/#novedades', label: 'Novedades' },
+  { href: '/#contacto', label: 'Contacto' }
+]
 
 const seoData = {
   title: `Calendario iRacing ${year} - Carreras de Resistencia | Endurance Enjoyers`,
@@ -36,6 +46,8 @@ const seoData = {
 ---
 
   <Layaut {...seoData}>
+    <NavbarPc links={siteLinks} solid />
+    <NavbarMovil links={siteLinks} />
     <script type='application/ld+json' set:html={JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
@@ -44,27 +56,29 @@ const seoData = {
         { '@type': 'ListItem', 'position': 2, 'name': 'Calendario iRacing', 'item': 'https://enduenjoyers.es/calendario' }
       ]
     })} />
-    <main class='max-w-8xl mx-auto px-4 py-12 calendario-main'>
-      <div class='text-center mb-16'>
-        <span class='inline-block px-4 py-1.5 bg-accent-orange/10 text-accent-orange text-sm font-semibold rounded-md mb-4 border border-accent-orange/20'>
-          Temporada {year}
-        </span>
-        <h1 class='text-4xl md:text-5xl font-bold text-text-primary mb-4'>Calendario Completo</h1>
-        <p class='text-lg text-text-secondary max-w-3xl mx-auto mb-8'>
-          Consulta todas nuestras carreras y eventos programados para esta temporada. Mantente al día con nuestras actividades y no te pierdas ninguna competición.
+    <div class='max-w-8xl mx-auto px-4 pb-16 pt-28 calendario-main'>
+      <div class='mb-14'>
+        <p class='mb-4 text-sm font-bold uppercase tracking-[0.18em] text-accent-orange'>La temporada {year} · {upcomingCount} carreras por disputar</p>
+        <h1 class='text-4xl md:text-6xl font-bold text-text-primary mb-4'>Calendario de carreras</h1>
+        <p class='text-lg text-text-secondary max-w-3xl mb-8'>
+          Consulta las carreras de resistencia de la temporada. Los eventos finalizados se mantienen en el calendario como referencia.
         </p>
-        <div class='flex items-center justify-center gap-2'>
-          <div class='w-12 h-1 bg-gradient-to-r from-transparent to-accent-cyan rounded-full' />
-          <div class='w-24 h-1.5 bg-accent-cyan rounded-full' />
-          <div class='w-12 h-1 bg-gradient-to-l from-transparent to-accent-cyan rounded-full' />
-        </div>
+        {sortedMonths.length > 0 && (
+          <nav aria-label='Saltar al mes' class='flex flex-wrap gap-2'>
+            {sortedMonths.map((monthIndex) => (
+              <a href={`#mes-${monthIndex}`} class='rounded-full border border-border-default px-4 py-2 text-sm text-text-secondary transition-colors hover:border-accent-orange hover:text-text-primary'>
+                {getMonthName(monthIndex)}
+              </a>
+            ))}
+          </nav>
+        )}
       </div>
 
       {sortedMonths.length > 0
         ? (
           <div class='space-y-16'>
             {sortedMonths.map((monthIndex) => (
-              <div class='mb-10'>
+              <section id={`mes-${monthIndex}`} class='mb-10 scroll-mt-24'>
                 <div class='flex items-center gap-4 mb-8'>
                   <div class='flex items-center justify-center w-14 h-14 bg-accent-orange rounded-lg'>
                     <Icon name='calendar' class='text-white w-7 h-7' />
@@ -73,7 +87,7 @@ const seoData = {
                     <h2 class='text-2xl md:text-3xl font-bold text-text-primary'>
                       {getMonthName(monthIndex)}
                     </h2>
-                    <span class='text-sm text-text-muted'>{year}</span>
+                    <span class='text-sm text-text-muted'>{year} · {groupedByMonth[monthIndex].length} eventos</span>
                   </div>
                   <div class='flex-1 h-px bg-border-subtle' />
                 </div>
@@ -89,7 +103,7 @@ const seoData = {
                     )
                   })}
                 </div>
-              </div>
+              </section>
             ))}
           </div>
           )
@@ -114,5 +128,5 @@ const seoData = {
           <span>Volver a la página principal</span>
         </a>
       </div>
-    </main>
+    </div>
   </Layaut>

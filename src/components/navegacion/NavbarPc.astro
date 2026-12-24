@@ -3,17 +3,18 @@ import Icon from '../../icons/Icon.astro'
 
 export interface Props {
   links: Array<{ href: string, label: string }>
+  solid?: boolean
 }
 
-const links = Astro.props.links;
+const { links, solid = false } = Astro.props
 ---
 
-<nav id='navbar' class='fixed top-0 left-0 w-full z-50 transition-all duration-300' role='navigation' aria-label='Navegación principal'>
-  <div id='navbar-bg' class='absolute inset-0 bg-racing-black/0 backdrop-blur-none border-b border-transparent transition-all duration-300' />
+<nav id='navbar' data-solid={solid ? 'true' : 'false'} class='fixed top-0 left-0 w-full z-50 transition-all duration-300' role='navigation' aria-label='Navegación principal'>
+  <div id='navbar-bg' class={`absolute inset-0 ${solid ? 'bg-racing-black/95 backdrop-blur-md border-b border-border-subtle' : 'bg-racing-black/0 backdrop-blur-none border-b border-transparent'} transition-all duration-300`} />
   <div id='navbar-accent' class='absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-accent-cyan to-transparent opacity-0 transition-opacity duration-300' />
 
   <div class='relative flex items-center justify-center h-16 md:h-20 px-4 md:px-8 max-w-8xl mx-auto'>
-    <div id='scroll-logo' class='absolute left-4 md:left-16 flex-shrink-0 opacity-0 -translate-x-4 transition-all duration-300'>
+    <div id='scroll-logo' class={`absolute left-4 md:left-16 flex-shrink-0 transition-all duration-300 ${solid ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'}`}>
       <a href='/' class='block group' aria-label='Endurance Enjoyers - Inicio'>
         <img
           src='/logotextclear.webp'
@@ -59,11 +60,9 @@ const links = Astro.props.links;
   const mobileBtn = document.getElementById('mobile-menu-button')
 
   const updateNavbar = () => {
-    if (!navbardir) return
-    const rect = navbardir.getBoundingClientRect()
-    const altura = rect.height
-
-    if (window.scrollY > altura / 3) {
+    const threshold = navbardir ? navbardir.getBoundingClientRect().height / 3 : 24
+    const isSolid = navbarBg?.parentElement?.getAttribute('data-solid') === 'true'
+    if (window.scrollY > threshold || isSolid) {
       logo?.classList.add('opacity-100', 'translate-x-0')
       logo?.classList.remove('opacity-0', '-translate-x-4')
       navbarBg?.classList.add('bg-racing-black/95', 'backdrop-blur-md', 'border-border-subtle')

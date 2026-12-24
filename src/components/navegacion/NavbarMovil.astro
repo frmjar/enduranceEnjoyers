@@ -14,9 +14,10 @@ const links = Astro.props.links;
   role='dialog'
   aria-modal='true'
   aria-label='Menú de navegación'
+  aria-hidden='true'
   class='fixed inset-0 z-40 translate-x-full transition-transform duration-300 ease-out md:hidden'
 >
-  <div id='mobile-overlay' class='absolute inset-0 bg-racing-black/80 backdrop-blur-sm' />
+  <button id='mobile-overlay' type='button' class='absolute inset-0 h-full w-full bg-racing-black/80 backdrop-blur-sm' aria-label='Cerrar menú' />
 
   <div class='absolute right-0 top-0 bottom-0 w-full max-w-sm bg-racing-dark border-l border-border-subtle'>
     <div class='flex items-center justify-between p-6 border-b border-border-subtle'>
@@ -31,6 +32,7 @@ const links = Astro.props.links;
         id='mobile-close-button'
         class='p-2 text-white/80 hover:text-white transition-colors'
         aria-label='Cerrar menú'
+        type='button'
       >
         <Icon name='close' />
       </button>
@@ -68,14 +70,18 @@ const links = Astro.props.links;
   const closeMenu = () => {
     menu?.classList.remove('translate-x-0')
     menu?.classList.add('translate-x-full')
+    menu?.setAttribute('aria-hidden', 'true')
     document.body.style.overflow = ''
     document.getElementById('mobile-menu-button')?.focus()
+    document.getElementById('mobile-menu-button')?.setAttribute('aria-expanded', 'false')
   }
 
   window.openMobileMenu = () => {
     menu?.classList.remove('translate-x-full')
     menu?.classList.add('translate-x-0')
+    menu?.setAttribute('aria-hidden', 'false')
     document.body.style.overflow = 'hidden'
+    document.getElementById('mobile-menu-button')?.setAttribute('aria-expanded', 'true')
     closeBtn?.focus()
   }
 
@@ -84,8 +90,24 @@ const links = Astro.props.links;
   navLinks.forEach(link => link.addEventListener('click', closeMenu))
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && menu?.classList.contains('translate-x-0')) {
+    if (!menu?.classList.contains('translate-x-0')) return
+
+    if (e.key === 'Escape') {
       closeMenu()
+      return
+    }
+
+    if (e.key === 'Tab') {
+      const focusable = Array.from(menu.querySelectorAll('a[href], button:not([disabled])')) as HTMLElement[]
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last?.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first?.focus()
+      }
     }
   })
 </script>

@@ -17,8 +17,8 @@ const { id, class: className } = Astro.props;
       <div class='max-w-6xl mx-auto'>
 
         <SectionTitle
-          title='Únete al equipo'
-          subtitle='¿Estás interesado en unirte a nosotros? ¡Nos encantaría saber de ti!'
+          title='¿Te gustaría correr con nosotros?'
+          subtitle='Cuéntanos quién eres y qué buscas en un equipo de resistencia. Te responderemos por el canal que nos indiques.'
         />
 
       <!-- Contenedor principal -->
@@ -30,6 +30,44 @@ const { id, class: className } = Astro.props;
 
           <div class='lg:col-span-2'>
             <Formulario />
+          </div>
+        </div>
+
+        <div class='mt-12 grid grid-cols-1 gap-4 border-y border-border-subtle py-8 md:grid-cols-3'>
+          <div class='flex gap-4'>
+            <span class='font-heading text-2xl font-bold text-accent-orange'>01</span>
+            <div>
+              <h3 class='text-base font-bold text-text-primary'>Cuéntanos de ti</h3>
+              <p class='mt-1 text-sm'>Comparte tu nombre de iRacing, Discord y experiencia.</p>
+            </div>
+          </div>
+          <div class='flex gap-4'>
+            <span class='font-heading text-2xl font-bold text-accent-orange'>02</span>
+            <div>
+              <h3 class='text-base font-bold text-text-primary'>Revisamos tu solicitud</h3>
+              <p class='mt-1 text-sm'>Añade cualquier detalle que nos ayude a conocerte mejor.</p>
+            </div>
+          </div>
+          <div class='flex gap-4'>
+            <span class='font-heading text-2xl font-bold text-accent-orange'>03</span>
+            <div>
+              <h3 class='text-base font-bold text-text-primary'>Te respondemos</h3>
+              <p class='mt-1 text-sm'>Usaremos Discord o el email que nos facilites.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class='mt-12'>
+          <h3 class='mb-5 font-heading text-2xl font-bold uppercase text-text-primary'>Preguntas frecuentes</h3>
+          <div class='grid gap-3 md:grid-cols-2'>
+            <details class='rounded-lg border border-border-subtle bg-racing-card p-5'>
+              <summary class='cursor-pointer font-semibold text-text-primary'>¿Necesito experiencia previa en iRacing?</summary>
+              <p class='mt-3 text-sm'>El formulario nos pregunta por tu experiencia para tener contexto. Cuéntanos con honestidad dónde estás y qué te gustaría aprender o correr.</p>
+            </details>
+            <details class='rounded-lg border border-border-subtle bg-racing-card p-5'>
+              <summary class='cursor-pointer font-semibold text-text-primary'>¿Cómo os pondréis en contacto conmigo?</summary>
+              <p class='mt-3 text-sm'>Responderemos por Discord o email. El email es opcional; asegúrate de escribir correctamente tu usuario de Discord.</p>
+            </details>
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 ---
 import Icon from '../icons/Icon.astro'
+import Youtube from '../icons/Youtube.astro'
 
 export interface Props {
   variant?: 'footer' | 'navbar'
@@ -19,6 +20,15 @@ const textColor = variant === 'footer' ? 'text-secondary' : 'text-text-secondary
   aria-label='Twitter'
 >
   <Icon name='twitter' class='w-5 h-5' />
+</a>
+<a
+  href='https://www.youtube.com/@EnduranceEnjoyers'
+  target='_blank'
+  rel='noopener noreferrer'
+  class={`p-3 rounded-lg bg-racing-surface hover:bg-racing-elevated ${textColor} hover:text-accent-cyan transition-all ${hoverClass}`}
+  aria-label='YouTube'
+>
+  <Youtube class='w-5 h-5' />
 </a>
 <a
   href='https://www.twitch.tv/enduranceenjoyers'

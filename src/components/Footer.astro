@@ -1,7 +1,4 @@
 ---
-import { Image } from 'astro:assets'
-import Logo from '../../public/logo.webp'
-
 import SocialLinks from './SocialLinks.astro'
 
 const brandName = 'Endurance Enjoyers'
@@ -25,12 +22,13 @@ const { class: className = '', ...props } = Astro.props;
     <div class='grid grid-cols-1 md:grid-cols-3 gap-10 mb-10'>
       <div class='text-center md:text-left'>
         <a href='/' class='inline-block group' aria-label={brandName}>
-          <Image
-            src={Logo}
-            width={90}
-            height={90}
+          <img
+            src='/logo.webp'
+            width='90'
+            height='90'
             alt=''
             aria-hidden='true'
+            loading='lazy'
             class='mx-auto md:mx-0 mb-4 opacity-80 group-hover:opacity-100 transition-opacity duration-300'
           />
         </a>

@@ -1,7 +1,5 @@
 ---
-import { Image } from 'astro:assets'
 import { CloudinaryFolders, getImages } from '../libs/cloudinary'
-import Card from './Card.astro'
 import SectionTitle from './SectionTitle.astro'
 import VideoCard from './VideoCard.astro'
 
@@ -11,190 +9,106 @@ export interface Props {
 }
 
 const { id, class: className } = Astro.props
-
 let youtubeVideos = []
+
 try {
   const response = await fetch(`${Astro.url.origin}/api/youtube`)
   if (response.ok) {
     const data = await response.json()
-    youtubeVideos = data.videos || []
-    youtubeVideos = youtubeVideos.sort((a, b): number => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+    youtubeVideos = (data.videos || [])
+      .sort((a, b): number => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+      .slice(0, 3)
   } else {
-    console.error('Error fetching YouTube videos:', response)
+    console.error('Error fetching YouTube videos:', response.status)
   }
 } catch (error) {
   console.error('Error fetching YouTube videos:', error)
 }
 
 const images = await getImages({ cantidad: 3, folder: CloudinaryFolders.Novedades })
-
-const videoSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'VideoObject',
-  'name': 'Clip histórico: Retransmisión oficial iRacing',
-  'description': 'Clip histórico del equipo Endurance Enjoyers durante una retransmisión oficial de iRacing.',
-  'thumbnailUrl': 'https://img.youtube.com/vi/k9ewVCfSfKw/hqdefault.jpg',
-  'embedUrl': 'https://www.youtube.com/embed/k9ewVCfSfKw',
-  'uploadDate': '2025-08-16',
-  'duration': 'PT1M',
-  'interactionStatistic': {
-    '@type': 'InteractionCounter',
-    'interactionType': 'WatchAction',
-    'userInteractionCount': 1
-  }
-}
 ---
 
-  <section id={id} class={`spacing-section ${className || ''}`}>
-    <div class='mx-auto gap-6 w-11/12 md:w-10/12 3xl:w-7/12'>
+<section id={id} class={`spacing-section ${className || ''}`}>
+  <div class='mx-auto w-11/12 md:w-10/12 3xl:w-7/12'>
+    <SectionTitle
+      title='Novedades y vídeos'
+      subtitle='Carreras, momentos del equipo y contenido reciente del canal.'
+    />
 
-      <SectionTitle
-        title='Novedades y Videos'
-        subtitle='Mantente al día con nuestras últimas novedades, videos y contenido del canal'
-      />
-
-      <div class='grid-responsive'>
-
-        {images.length > 0
-          ? images.map((image) => (
-            <Card key={image.id} class='flex items-center justify-center !p-0 overflow-hidden border border-border-subtle'>
-              <Image
-                src={image.urlDesktop}
-                alt={image.alt}
-                width={320}
-                height={427}
-                class='w-full h-auto object-cover object-center'
-              />
-            </Card>
-          ))
-          : (
-            <Card class='min-h-72 flex flex-col items-center justify-center text-center gap-4 border border-dashed border-border-subtle bg-racing-surface/60'>
-              <span class='text-4xl'>📰</span>
-              <div>
-                <h3 class='text-lg font-bold text-text-primary'>Sin novedades publicadas</h3>
-                <p class='text-sm text-text-secondary max-w-sm'>
-                  Este espacio mostrará las publicaciones más recientes cuando haya contenido disponible.
-                </p>
-              </div>
-            </Card>
-          )}
-
-        <!-- Video destacado con etiqueta -->
-        <div class="relative">
-          <!-- Etiqueta DESTACADO -->
-          <div class="absolute -top-6 -left-6 z-20">
-            <div class="relative group/label">
-              <div class="absolute inset-0 bg-accent-orange blur-xl opacity-75 group-hover/label:opacity-100 transition-opacity"></div>
-                <span class="relative block px-6 py-3 bg-accent-orange text-racing-black font-black text-sm uppercase tracking-[0.2em] rounded-lg transform -rotate-3 group-hover/label:rotate-0 group-hover/label:scale-110 label-3d transition-all duration-500">
-                <span>🔥 DESTACADO</span>
-              </span>
-            </div>
-        </div>
-        <VideoCard
-          video={{
-            id: 'k9ewVCfSfKw',
-            channelTitle: 'iRacingOfficial',
-            publishedAt: '2025-08-16T00:00:00Z',
-            url: 'https://www.youtube.com/watch?v=k9ewVCfSfKw',
-            title: 'Clip histórico: Retransmisión oficial iRacing',
-            description: 'Este clip recoge uno de los momentos históricos del equipo Endurance Enjoyers. ¡Revívelo y compártelo!',
-            thumbnail: 'https://img.youtube.com/vi/k9ewVCfSfKw/hqdefault.jpg'
-          }} start={4112} end={4172}
-        />
-        <script type='application/ld+json' set:html={JSON.stringify(videoSchema)} />
-        </div>
-
-        {youtubeVideos.length > 0
-          ? youtubeVideos.map((video, index) => (
-            <div class="relative">
-              {index === 0 && (
-                <!-- Etiqueta NUEVO solo en el primer video (más reciente) -->
-                <div class="absolute -top-6 -left-6 z-20">
-                  <div class="relative group/label">
-                    <div class="absolute inset-0 bg-accent-orange-light blur-xl opacity-75 group-hover/label:opacity-100 transition-opacity"></div>
-                    <span class="relative block px-6 py-3 bg-racing-black border border-accent-cyan text-accent-cyan font-black text-sm uppercase tracking-[0.2em] rounded-lg transform -rotate-3 group-hover/label:rotate-0 group-hover/label:scale-110 label-3d transition-all duration-500">
-                      <span>⚡ NUEVO</span>
-                    </span>
-                  </div>
-                </div>
-              )}
-              <VideoCard
-                key={video.id}
-                video={video}
-              />
-            </div>
-          ))
-          : (
-            <>
-                <!-- Contenido de fallback si no hay videos -->
-              <Card
-                title='Próxima Carrera de Resistencia'
-                description='¡Nos complace anunciar la próxima carrera de resistencia que se llevará a cabo pronto!'
-                date='Próximamente'
-                icon='calendar'
-                iconColor='bg-orange-500'
-              />
-
-              <Card
-                title='Contenido de YouTube'
-                description='Suscríbete a nuestro canal de YouTube para ver los últimos videos sobre sim racing y carreras de resistencia.'
-                date='Videos semanales'
-                icon='trophy'
-                iconColor='bg-red-500'
-              />
-            </>
+    {images.length > 0 && (
+      <div class='mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+        {images.map((image) => (
+          <figure class='group relative overflow-hidden rounded-lg border border-border-subtle bg-racing-card'>
+            <img
+              src={image.urlDesktop}
+              alt={image.alt}
+              width='320'
+              height='427'
+              loading='lazy'
+              decoding='async'
+              class='aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105'
+            />
+            {(image.title || image.description) && (
+              <figcaption class='absolute inset-x-0 bottom-0 bg-gradient-to-t from-racing-black/95 to-transparent px-4 pb-4 pt-12'>
+                {image.title && <h3 class='text-base font-bold text-text-primary'>{image.title}</h3>}
+                {image.description && <p class='mt-1 text-sm text-text-secondary'>{image.description}</p>}
+              </figcaption>
             )}
+          </figure>
+        ))}
+      </div>
+    )}
 
-          <!-- Tarjeta de Únete con diseño premium -->
-        <Card class='sm:col-span-2 lg:col-span-1 relative group transition-transform duration-500 overflow-visible'>
-          <div class='relative text-center py-4 md:py-6 lg:py-8'>
-            <div class='text-5xl mb-4'>📺</div>
-            <h3 class='text-xl md:text-2xl font-black text-text-primary uppercase tracking-tight mb-2'>
-              ¡Únete a la Emoción!
-            </h3>
-            <p class='text-sm text-text-secondary mb-4 leading-relaxed'>
-              Suscríbete a nuestros canales para no perderte ninguna carrera, análisis o momento épico.
+    {youtubeVideos.length > 0
+      ? (
+        <div class='grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3'>
+          {youtubeVideos.map((video, index) => (
+            <div class='relative'>
+              {index === 0 && (
+                <span class='absolute left-3 top-3 z-10 rounded bg-accent-orange px-3 py-1 text-xs font-bold uppercase tracking-wider text-racing-black'>
+                  Último vídeo
+                </span>
+              )}
+              <VideoCard video={video} />
+            </div>
+          ))}
+        </div>
+      )
+      : (
+        images.length === 0 && (
+          <div class='rounded-lg border border-dashed border-border-subtle bg-racing-surface/50 px-6 py-12 text-center'>
+            <span class='text-3xl' aria-hidden='true'>▶</span>
+            <h3 class='mt-4 text-lg font-bold text-text-primary'>Aún no hay contenido reciente</h3>
+            <p class='mx-auto mt-2 max-w-lg text-sm text-text-secondary'>
+              Las nuevas publicaciones y vídeos aparecerán aquí. Mientras tanto, puedes visitar nuestro canal.
             </p>
-            <div class='space-y-2'>
-              <a
-                href='https://www.youtube.com/@Sayk365'
-                target='_blank'
-                rel='noopener noreferrer'
-                class='block w-full bg-accent-orange hover:bg-accent-orange-light text-racing-black font-black text-sm uppercase tracking-wider rounded-md px-6 py-3'
-              >
-                Sayk →
-              </a>
-              <a
-                href='https://www.youtube.com/@thejerbo2250'
-                target='_blank'
-                rel='noopener noreferrer'
-                class='block w-full bg-accent-orange hover:bg-accent-orange-light text-racing-black font-black text-sm uppercase tracking-wider rounded-md px-6 py-3'
-              >
-                Jerbo →
-              </a>
-              <a
-                href='https://www.youtube.com/@ChrisTorresSimracing'
-                target='_blank'
-                rel='noopener noreferrer'
-                class='block w-full bg-accent-orange hover:bg-accent-orange-light text-racing-black font-black text-sm uppercase tracking-wider rounded-md px-6 py-3'
-              >
-                Chris Torres →
-              </a>
-            </div>
-            <div class='mt-4 pt-4 border-t border-border-subtle'>
-              <p class='text-xs text-muted uppercase tracking-wider mb-2'>En directo</p>
-              <a
-                href='https://www.twitch.tv/enduranceenjoyers'
-                target='_blank'
-                rel='noopener noreferrer'
-                class='block w-full bg-[#9146FF] hover:bg-[#a970ff] text-white font-black text-sm uppercase tracking-wider rounded-md px-6 py-3 transition-colors'
-              >
-                Endurance Enjoyers → Twitch
-              </a>
-            </div>
           </div>
-        </Card>
+        )
+      )}
 
+    <div class='mt-10 flex flex-col items-center justify-between gap-4 rounded-lg border border-border-subtle bg-racing-card p-5 sm:flex-row'>
+      <div>
+        <h3 class='font-heading text-lg font-bold uppercase text-text-primary'>Sigue al equipo</h3>
+        <p class='mt-1 text-sm text-text-secondary'>Vídeos, retransmisiones y novedades de Endurance Enjoyers.</p>
+      </div>
+      <div class='flex flex-wrap gap-3'>
+        <a
+          href='https://www.youtube.com/@EnduranceEnjoyers'
+          target='_blank'
+          rel='noopener noreferrer'
+          class='btn btn-primary !px-5 !py-3 !text-xs'
+        >
+          YouTube <span aria-hidden='true'>↗</span>
+        </a>
+        <a
+          href='https://www.twitch.tv/enduranceenjoyers'
+          target='_blank'
+          rel='noopener noreferrer'
+          class='btn btn-secondary !px-5 !py-3 !text-xs'
+        >
+          Twitch <span aria-hidden='true'>↗</span>
+        </a>
       </div>
     </div>
-  </section>
+  </div>
+</section>

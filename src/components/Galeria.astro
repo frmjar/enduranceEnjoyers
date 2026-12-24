@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets'
 import { getImages, CloudinaryFolders } from '../libs/cloudinary'
 import Icon from '../icons/Icon.astro'
 import SectionTitle from './SectionTitle.astro'
@@ -30,8 +29,8 @@ const { class: className = '', ...props } = Astro.props;
             {
             images.map((img) => (
               <div class='relative group overflow-hidden rounded-lg transition-all duration-200 hover:-translate-y-1 border border-border-subtle hover:border-accent-cyan/40 bg-racing-card'>
-                <div class='aspect-w-3 aspect-h-4 bg-racing-surface animate-pulse overflow-hidden'>
-                  <Image
+                <div class='aspect-[3/4] bg-racing-surface animate-pulse overflow-hidden'>
+                  <img
                     src={img.urlDesktop}
                     alt={img.alt}
                     data-original={img.original}
@@ -45,10 +44,13 @@ const { class: className = '', ...props } = Astro.props;
                     data-desktop={img.urlDesktop}
                     data-large={img.urlLarge}
                     data-extralarge={img.urlExtraLarge}
-                    width={320}
-                    height={427}
+                    width='320'
+                    height='427'
                     loading='lazy'
                     decoding='async'
+                    tabindex='0'
+                    role='button'
+                    aria-label={`Ampliar imagen: ${img.alt}`}
                     class='rounded-lg clickable-img w-full h-full object-cover gallery-image transition-transform duration-500 group-hover:scale-110'
                     onload="this.parentNode.classList.remove('animate-pulse', 'bg-racing-elevated')"
                   />
@@ -239,6 +241,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const modalSrc = getModalImageUrl(img)
       const altText = img.getAttribute('alt') || ''
       openModal(modalSrc, altText, index)
+    })
+    img.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        openModal(getModalImageUrl(img), img.getAttribute('alt') || '', index)
+      }
     })
   })
 

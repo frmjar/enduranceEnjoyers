@@ -7,7 +7,7 @@
         <div>
           <h3 class='text-2xl lg:text-3xl font-bold text-text-primary mb-2'>Cuéntanos quién eres</h3>
           <p class='text-text-secondary text-sm max-w-2xl'>
-            Cuentanos sobre ti y nos pondremos en contacto pronto.
+            Cuéntanos sobre ti y nos pondremos en contacto pronto.
           </p>
         </div>
       </div>
@@ -32,7 +32,7 @@
               id='discord'
               type='text'
               name='discord'
-              placeholder='usuario#0000'
+              placeholder='Tu usuario de Discord'
               autocomplete='off'
               class='input-racing'
               required
@@ -42,7 +42,7 @@
 
         <div class='grid grid-cols-1 md:grid-cols-2 gap-5'>
           <div>
-            <label class='text-sm font-semibold text-text-primary mb-2.5 block' for='email'>Email</label>
+            <label class='text-sm font-semibold text-text-primary mb-2.5 block' for='email'>Email <span class='text-text-muted'>(opcional)</span></label>
             <input
               id='email'
               type='email'
@@ -52,8 +52,8 @@
               class='input-racing'
             />
           </div>
-          <div>
-            <label class='text-sm font-semibold text-text-primary mb-3.5 block'>¿Experiencia en iRacing? <span class='text-accent-orange'>*</span></label>
+          <fieldset>
+            <legend class='text-sm font-semibold text-text-primary mb-3.5 block'>¿Experiencia en iRacing? <span class='text-accent-orange'>*</span></legend>
             <div class='flex gap-3'>
               <label class='flex-1 relative group cursor-pointer'>
                 <input type='radio' name='experience' value='si' required class='sr-only peer' />
@@ -68,7 +68,7 @@
                 </div>
               </label>
             </div>
-          </div>
+          </fieldset>
         </div>
 
         <div>
