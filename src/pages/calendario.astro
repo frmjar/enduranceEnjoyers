@@ -10,7 +10,7 @@ import '../styles/calendario.css'
 import { parseRaceDate, getMonthName, type RaceData, type RaceWithDate } from '../utils/date'
 import { fetchRaces } from '../utils/api'
 
-const scheduleData = await fetchRaces(Astro.url.origin)
+const scheduleData = await fetchRaces()
 
 const today = new Date()
 const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate())

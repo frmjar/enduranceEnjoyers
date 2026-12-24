@@ -5,7 +5,7 @@ import SectionTitle from './SectionTitle.astro'
 import { parseRaceDate, getWeekNumber, type RaceData, type RaceWithDate } from '../utils/date'
 import { fetchRaces } from '../utils/api'
 
-const scheduleData = await fetchRaces(Astro.url.origin)
+const scheduleData = await fetchRaces()
 const today = new Date()
 today.setHours(0, 0, 0, 0)
 

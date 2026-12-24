@@ -1,6 +1,6 @@
 ---
 import { CloudinaryFolders, getImages } from '../libs/cloudinary'
-import { getConfiguredYouTubeChannels, type YouTubeChannelLink } from '../libs/youtube'
+import { getConfiguredYouTubeChannels, getYouTubeData, type YouTubeChannelLink, type YouTubeVideo } from '../libs/youtube'
 import Youtube from '../icons/Youtube.astro'
 import SectionTitle from './SectionTitle.astro'
 import VideoCard from './VideoCard.astro'
@@ -11,21 +11,16 @@ export interface Props {
 }
 
 const { id, class: className } = Astro.props
-let youtubeVideos = []
+let youtubeVideos: YouTubeVideo[] = []
 let youtubeChannels: YouTubeChannelLink[] = getConfiguredYouTubeChannels()
 
 try {
-  const response = await fetch(`${Astro.url.origin}/api/youtube`)
-  if (response.ok) {
-    const data = await response.json()
-    youtubeVideos = (data.videos || [])
-      .sort((a, b): number => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
-      .slice(0, 3)
-    if (Array.isArray(data.channels) && data.channels.length > 0) {
-      youtubeChannels = data.channels
-    }
-  } else {
-    console.error('Error fetching YouTube videos:', response.status)
+  const data = await getYouTubeData()
+  youtubeVideos = (data.videos || [])
+    .sort((a, b): number => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+    .slice(0, 3)
+  if (Array.isArray(data.channels) && data.channels.length > 0) {
+    youtubeChannels = data.channels
   }
 } catch (error) {
   console.error('Error fetching YouTube videos:', error)

@@ -1,11 +1,11 @@
 import type { RaceData } from './date'
+import { getResistencias } from '../libs/resistencias'
 
-export const fetchRaces = async (origin: string): Promise<RaceData[]> => {
+export const fetchRaces = async (): Promise<RaceData[]> => {
   try {
-    const res = await fetch(`${origin}/api/resistencias`)
-    if (res.ok) return await res.json()
+    return await getResistencias()
   } catch (err) {
     console.error('Error de conexión con la API:', err)
+    return []
   }
-  return []
 }
