@@ -13,8 +13,8 @@ export const POST: APIRoute = async ({ request }): Promise<Response> => {
   const email = data.get('email')?.toString() ?? ''
   const experience = data.get('experience')?.toString() ?? ''
   const additionalInfo = data.get('additionalInfo')?.toString() ?? ''
+  const iracingStats = data.get('iracingStats')?.toString() ?? ''
   const iracingId = ''
-  const iracingSafety = ''
 
   // Formatear fecha al formato DD/MM/AAAA HH:mm:ss
   const now = new Date()
@@ -32,7 +32,7 @@ export const POST: APIRoute = async ({ request }): Promise<Response> => {
       range: 'A1',
       valueInputOption: 'RAW',
       requestBody: {
-        values: [[formattedDate, iracingName, iracingId, email, iracingSafety, experience, discord, additionalInfo]]
+        values: [[formattedDate, iracingName, iracingId, email, iracingStats, experience, discord, additionalInfo]]
       }
     })
   } catch (err) {
