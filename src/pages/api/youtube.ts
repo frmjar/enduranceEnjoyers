@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro'
+import { getConfiguredYouTubeChannelIds, getConfiguredYouTubeChannels, getYouTubeChannelUrl, type YouTubeChannelLink } from '../../libs/youtube'
 
 export const prerender = false
 
@@ -17,22 +18,60 @@ interface YouTubeVideo {
 export const GET: APIRoute = async (): Promise<Response> => {
   try {
     const YOUTUBE_API_KEY: string = import.meta.env.YOUTUBE_API_KEY
-    const CHANNEL_IDS_STRING: string = import.meta.env.YOUTUBE_CHANNEL_IDS || ''
+    const channelIds = getConfiguredYouTubeChannelIds()
+    const fallbackChannels = getConfiguredYouTubeChannels()
 
-    if (!YOUTUBE_API_KEY || !CHANNEL_IDS_STRING) {
-      return new Response(JSON.stringify({ videos: [] }), {
+    if (channelIds.length === 0) {
+      return new Response(JSON.stringify({ videos: [], channels: [] }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' }
       })
     }
 
-    const channelIds = CHANNEL_IDS_STRING.split(',').map(id => id.trim()).filter(id => id.length > 0)
-
-    if (channelIds.length === 0) {
-      return new Response(JSON.stringify({ videos: [] }), {
+    if (!YOUTUBE_API_KEY) {
+      return new Response(JSON.stringify({ videos: [], channels: fallbackChannels }), {
         status: 200,
-        headers: { 'Content-Type': 'application/json' }
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'public, max-age=0, s-maxage=86400, stale-while-revalidate=86400'
+        }
       })
+    }
+
+    let channels: YouTubeChannelLink[] = fallbackChannels
+
+    // Obtener los datos de los canales (nombre y URL) aunque no haya vídeos disponibles
+    try {
+      const channelsResponse = await fetch(
+        'https://www.googleapis.com/youtube/v3/channels?' +
+        `key=${YOUTUBE_API_KEY}&` +
+        `id=${channelIds.map(encodeURIComponent).join(',')}&` +
+        'part=snippet'
+      )
+
+      if (channelsResponse.ok) {
+        const channelsData = await channelsResponse.json()
+        const channelsById = new Map<string, Record<string, any>>(
+          (channelsData.items || []).map((item: Record<string, any>) => [item.id, item])
+        )
+
+        channels = channelIds.map((channelId, index) => {
+          const item = channelsById.get(channelId)
+          const fallback = fallbackChannels[index]
+
+          if (!item?.snippet) return fallback
+
+          return {
+            id: channelId,
+            title: item.snippet.title || fallback.title,
+            url: getYouTubeChannelUrl(channelId, item.snippet.customUrl)
+          }
+        })
+      } else {
+        console.error(`Error obteniendo los canales de YouTube: ${channelsResponse.status}`)
+      }
+    } catch (channelsError) {
+      console.error('Error procesando los canales de YouTube:', channelsError)
     }
 
     const allVideos: YouTubeVideo[] = []
@@ -70,10 +109,13 @@ export const GET: APIRoute = async (): Promise<Response> => {
 
           if (detailsResponse.ok) {
             const detailsData = await detailsResponse.json()
+            const detailsById = new Map<string, Record<string, any>>(
+              (detailsData.items || []).map((item: Record<string, any>) => [item.id, item])
+            )
 
             // Combinar datos de este canal
-            const channelVideos = data.items.map((item: Record<string, any>, index: number) => {
-              const details = detailsData.items[index]
+            const channelVideos = data.items.map((item: Record<string, any>) => {
+              const details = detailsById.get(item.id.videoId)
 
               const thumbnails = item.snippet.thumbnails
               const bestThumbnail = thumbnails.maxres?.url ||
@@ -107,7 +149,7 @@ export const GET: APIRoute = async (): Promise<Response> => {
     // Ordenar todos los videos por fecha de publicación (más recientes primero)
     allVideos.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
 
-    return new Response(JSON.stringify({ videos: allVideos }), {
+    return new Response(JSON.stringify({ videos: allVideos, channels }), {
       status: 200,
       headers: {
         'Content-Type': 'application/json',
@@ -119,7 +161,8 @@ export const GET: APIRoute = async (): Promise<Response> => {
 
     return new Response(JSON.stringify({
       error: 'Error fetching videos',
-      videos: []
+      videos: [],
+      channels: []
     }), {
       status: 500,
       headers: {

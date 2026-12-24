@@ -1,6 +1,7 @@
 ---
 import Analytics from '@vercel/analytics/astro'
 import SpeedInsights from '@vercel/speed-insights/astro'
+import { getConfiguredYouTubeChannels } from '../libs/youtube'
 import '../styles/global.css'
 import Footer from './Footer.astro'
 
@@ -23,6 +24,7 @@ const {
 const currentUrl = canonicalUrl || Astro.url.href
 const fullOgImage = new URL(ogImage, Astro.url.origin).href
 const contactUrl = new URL('/#contacto', Astro.url.origin).href
+const youtubeChannelUrls = getConfiguredYouTubeChannels().map((channel) => channel.url)
 
 // Las páginas SSR se sirven desde la caché compartida durante una hora.
 Astro.response.headers.set(
@@ -78,7 +80,7 @@ const jsonLD = JSON.stringify({
       "sameAs": [
         "https://x.com/EnduEnjoyers",
         "https://www.twitch.tv/enduranceenjoyers",
-        "https://www.youtube.com/@EnduranceEnjoyers"
+        ...youtubeChannelUrls
       ],
       "contactPoint": {
         "@type": "ContactPoint",
