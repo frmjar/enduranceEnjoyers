@@ -13,24 +13,44 @@ import { fetchRaces } from '../utils/api'
 const scheduleData = await fetchRaces(Astro.url.origin)
 
 const today = new Date()
-const year = today.getFullYear()
-
-const races: RaceWithDate[] = scheduleData
-  .map((r) => ({ ...r, date: parseRaceDate(r.Fecha), weekNum: 0 }))
-  .filter((r) => r.date.getFullYear() === year)
-  .sort((a, b) => a.date - b.date)
-
 const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate())
 
-const groupedByMonth: Record<number, RaceWithDate[]> = races.reduce((acc, race) => {
-  const month = race.date.getMonth()
-  acc[month] = acc[month] || []
-  acc[month].push(race)
-  return acc
-}, {} as Record<number, RaceWithDate[]>)
+const allRaces: RaceWithDate[] = scheduleData
+  .map((r) => ({ ...r, date: parseRaceDate(r.Fecha), weekNum: 0 }))
+  .filter((r) => !Number.isNaN(r.date.getTime()))
+  .sort((a, b) => a.date.getTime() - b.date.getTime())
 
-const sortedMonths = Object.keys(groupedByMonth).map(Number).sort((a, b) => a - b)
-const upcomingCount = races.filter((race) => race.date >= new Date(today.getFullYear(), today.getMonth(), today.getDate())).length
+const activeSeason = allRaces[allRaces.length - 1]?.Season?.trim() || ''
+const races = activeSeason
+  ? allRaces.filter((race) => race.Season.trim() === activeSeason)
+  : allRaces
+const seasonYear = activeSeason.match(/\b(20\d{2})\b/)?.[1] || String(races[0]?.date.getFullYear() || today.getFullYear())
+
+interface MonthGroup {
+  key: string
+  monthIndex: number
+  year: number
+  races: RaceWithDate[]
+}
+
+const groupedByMonth = new Map<string, MonthGroup>()
+for (const race of races) {
+  const monthIndex = race.date.getMonth()
+  const raceYear = race.date.getFullYear()
+  const key = `${raceYear}-${monthIndex}`
+  const group = groupedByMonth.get(key) || {
+    key,
+    monthIndex,
+    year: raceYear,
+    races: []
+  }
+  group.races.push(race)
+  groupedByMonth.set(key, group)
+}
+
+const sortedMonths = Array.from(groupedByMonth.values())
+  .sort((a, b) => a.year - b.year || a.monthIndex - b.monthIndex)
+const upcomingCount = races.filter((race) => race.date >= todayStart).length
 const siteLinks = [
   { href: '/', label: 'Inicio' },
   { href: '/#equipo', label: 'El equipo' },
@@ -40,7 +60,7 @@ const siteLinks = [
 ]
 
 const seoData = {
-  title: `Calendario iRacing ${year} - Carreras de Resistencia | Endurance Enjoyers`,
+  title: `Calendario iRacing ${seasonYear} - Carreras de Resistencia | Endurance Enjoyers`,
   description: 'Consulta nuestro calendario completo de carreras de resistencia en iRacing. Eventos semanales, campeonatos especiales y todas las fechas de la temporada actual de Endurance Enjoyers.',
   keywords: 'calendario, eventos, carreras, competiciones, endurance, iRacing, Endurance Enjoyers, calendario iRacing, iRacing calendar',
   canonicalUrl: 'https://enduenjoyers.es/calendario'
@@ -60,16 +80,16 @@ const seoData = {
     })} />
     <div class='max-w-8xl mx-auto px-4 pb-16 pt-28 calendario-main'>
       <div class='mb-14'>
-        <p class='mb-4 text-sm font-bold uppercase tracking-[0.18em] text-accent-orange'>La temporada {year} · {upcomingCount} carreras por disputar</p>
+        <p class='mb-4 text-sm font-bold uppercase tracking-[0.18em] text-accent-orange'>La temporada {seasonYear} · {upcomingCount} carreras por disputar</p>
         <h1 class='text-4xl md:text-6xl font-bold text-text-primary mb-4'>Calendario de carreras</h1>
         <p class='text-lg text-text-secondary max-w-3xl mb-8'>
           Consulta las carreras de resistencia de la temporada. Los eventos finalizados se mantienen en el calendario como referencia.
         </p>
         {sortedMonths.length > 0 && (
           <nav aria-label='Saltar al mes' class='flex flex-wrap gap-2'>
-            {sortedMonths.map((monthIndex) => (
-              <a href={`#mes-${monthIndex}`} class='rounded-full border border-border-default px-4 py-2 text-sm text-text-secondary transition-colors hover:border-accent-orange hover:text-text-primary'>
-                {getMonthName(monthIndex)}
+            {sortedMonths.map((month) => (
+              <a href={`#mes-${month.key}`} class='rounded-full border border-border-default px-4 py-2 text-sm text-text-secondary transition-colors hover:border-accent-orange hover:text-text-primary'>
+                {getMonthName(month.monthIndex)} {month.year}
               </a>
             ))}
           </nav>
@@ -79,23 +99,23 @@ const seoData = {
       {sortedMonths.length > 0
         ? (
           <div class='space-y-16'>
-            {sortedMonths.map((monthIndex) => (
-              <section id={`mes-${monthIndex}`} class='mb-10'>
+            {sortedMonths.map((month) => (
+              <section id={`mes-${month.key}`} class='mb-10'>
                 <div class='flex items-center gap-4 mb-8'>
                   <div class='flex items-center justify-center w-14 h-14 bg-accent-orange rounded-lg'>
                     <Icon name='calendar' class='text-white w-7 h-7' />
                   </div>
                   <div>
                     <h2 class='text-2xl md:text-3xl font-bold text-text-primary'>
-                      {getMonthName(monthIndex)}
+                      {getMonthName(month.monthIndex)}
                     </h2>
-                    <span class='text-sm text-text-muted'>{year} · {groupedByMonth[monthIndex].length} eventos</span>
+                    <span class='text-sm text-text-muted'>{month.year} · {month.races.length} eventos</span>
                   </div>
                   <div class='flex-1 h-px bg-border-subtle' />
                 </div>
 
                 <div class='grid gap-6 md:grid-cols-3 lg:grid-cols-4 max-w-8xl mx-auto'>
-                  {groupedByMonth[monthIndex].map((race) => {
+                  {month.races.map((race) => {
                     const isPastEvent = race.date < todayStart
 
                     return (
@@ -116,7 +136,7 @@ const seoData = {
             </div>
             <h3 class='text-xl font-semibold mb-2 text-text-primary'>No hay eventos programados</h3>
             <p class='text-text-muted text-lg'>
-              Actualmente no hay carreras o eventos programados para este año. Vuelve a consultar más adelante.
+              Actualmente no hay carreras o eventos programados para esta temporada. Vuelve a consultar más adelante.
             </p>
           </div>
           )}
