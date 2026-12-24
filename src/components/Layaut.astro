@@ -24,6 +24,12 @@ const currentUrl = canonicalUrl || Astro.url.href
 const fullOgImage = new URL(ogImage, Astro.url.origin).href
 const contactUrl = new URL('/#contacto', Astro.url.origin).href
 
+// Las páginas SSR se sirven desde la caché compartida durante una hora.
+Astro.response.headers.set(
+  'Cache-Control',
+  'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'
+)
+
 const jsonLD = JSON.stringify({
   "@context": "https://schema.org",
   "@graph": [
