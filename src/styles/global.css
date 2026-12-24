@@ -80,9 +80,15 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 4rem;
     scrollbar-width: thin;
     scrollbar-color: var(--color-accent-cyan) var(--color-racing-dark);
+  }
+
+  @media (min-width: 48rem) {
+    html {
+      scroll-padding-top: 5rem;
+    }
   }
 
   body {
@@ -152,10 +158,6 @@
   img {
     height: auto;
     max-width: 100%;
-  }
-
-  section[id] {
-    scroll-margin-top: 5rem;
   }
 
   *:focus:not(:focus-visible) {
@@ -476,4 +478,18 @@
       transform: none !important;
     }
   }
+}
+
+.nav-link.is-active {
+  color: var(--color-accent-cyan);
+}
+
+.nav-link.is-active .nav-link-underline {
+  width: 75%;
+}
+
+.mobile-nav-link.is-active {
+  color: var(--color-accent-cyan);
+  background-color: var(--color-racing-surface);
+  box-shadow: inset 3px 0 0 var(--color-accent-cyan);
 }

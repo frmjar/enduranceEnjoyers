@@ -31,10 +31,11 @@ const { links, solid = false } = Astro.props
       {links.map((link, i) => (
         <a
           href={link.href}
+          data-nav-link
           class='nav-link relative px-4 py-2 text-sm font-semibold uppercase tracking-wider text-white/70 hover:text-accent-cyan transition-all duration-200 group'
         >
           <span class='relative z-10'>{link.label}</span>
-          <span class='absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-accent-cyan rounded-full transition-all duration-300 group-hover:w-3/4' />
+          <span class='nav-link-underline absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-accent-cyan rounded-full transition-all duration-300 group-hover:w-3/4' />
         </a>
       ))}
     </div>
@@ -87,4 +88,99 @@ const { links, solid = false } = Astro.props
   mobileBtn?.addEventListener('click', () => {
     window.openMobileMenu?.()
   })
+
+  const navLinks = Array.from(document.querySelectorAll('[data-nav-link]'))
+  const normalizePath = (path) => {
+    const normalized = path.replace(/\/+$/, '')
+    return normalized || '/'
+  }
+  const currentPath = normalizePath(window.location.pathname)
+  const navItems = navLinks.map((link) => {
+    const url = new URL(link.getAttribute('href') || '', window.location.href)
+    const hash = url.hash
+    const path = normalizePath(url.pathname)
+    return {
+      link,
+      path,
+      hash,
+      key: `${path}${hash}`,
+      target: hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
+    }
+  })
+  const pageItems = navItems.filter((item) => item.path === currentPath)
+  const sectionItems = []
+  const seenSections = new Set()
+
+  for (const item of pageItems) {
+    if (item.target && !seenSections.has(item.key)) {
+      seenSections.add(item.key)
+      sectionItems.push(item)
+    }
+  }
+
+  sectionItems.sort((a, b) => {
+    const aTop = a.target.getBoundingClientRect().top + window.scrollY
+    const bTop = b.target.getBoundingClientRect().top + window.scrollY
+    return aTop - bTop
+  })
+  const routeItem = pageItems.find((item) => !item.hash) || null
+
+  const setActive = (activeItem) => {
+    navLinks.forEach((link) => {
+      const item = navItems.find((navItem) => navItem.link === link)
+      const isActive = Boolean(activeItem && item && item.key === activeItem.key)
+      link.classList.toggle('is-active', isActive)
+      if (isActive) {
+        link.setAttribute('aria-current', activeItem.target ? 'location' : 'page')
+      } else {
+        link.removeAttribute('aria-current')
+      }
+    })
+  }
+
+  const updateActiveNav = () => {
+    if (sectionItems.length === 0) {
+      setActive(routeItem)
+      return
+    }
+
+    const navbar = document.getElementById('navbar')
+    const offset = (navbar?.getBoundingClientRect().height || 64) + 8
+    let activeItem = sectionItems[0]
+
+    for (const item of sectionItems) {
+      if (item.target.getBoundingClientRect().top <= offset) {
+        activeItem = item
+      }
+    }
+
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+      activeItem = sectionItems[sectionItems.length - 1]
+    }
+
+    setActive(activeItem)
+  }
+
+  let navTicking = false
+  const handleNavScroll = () => {
+    if (navTicking) return
+    navTicking = true
+    requestAnimationFrame(() => {
+      navTicking = false
+      updateActiveNav()
+    })
+  }
+
+  navLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+      const item = navItems.find((navItem) => navItem.link === link)
+      if (item && item.path === currentPath) setActive(item)
+    })
+  })
+
+  window.addEventListener('scroll', handleNavScroll, { passive: true })
+  window.addEventListener('resize', handleNavScroll)
+  window.addEventListener('hashchange', () => requestAnimationFrame(updateActiveNav))
+  updateActiveNav()
+  requestAnimationFrame(updateActiveNav)
 </script>
